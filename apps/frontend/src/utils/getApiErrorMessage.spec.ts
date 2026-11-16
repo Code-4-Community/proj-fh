@@ -32,18 +32,32 @@ describe('getApiErrorMessage', () => {
 
   it('joins validation messages when the backend sends an array', () => {
     const error = axiosError({
-      message: ['email must be an email', 'firstName should not be empty'],
+      message: [
+        'email must be a valid email address',
+        'firstName must not be blank',
+      ],
     });
 
     expect(getApiErrorMessage(error, FALLBACK)).toBe(
-      'email must be an email. firstName should not be empty',
+      'email must be a valid email address. firstName must not be blank',
     );
   });
 
+  it('returns the fallback when the message array is empty', () => {
+    expect(getApiErrorMessage(axiosError({ message: [] }), FALLBACK)).toBe(
+      FALLBACK,
+    );
+  });
   it('returns the fallback when the message is empty', () => {
     expect(getApiErrorMessage(axiosError({ message: '' }), FALLBACK)).toBe(
       FALLBACK,
     );
+  });
+
+  it('returns the fallback when the body is not JSON', () => {
+    const error = axiosError('<html>502 Bad Gateway</html>');
+
+    expect(getApiErrorMessage(error, FALLBACK)).toBe(FALLBACK);
   });
 
   it('returns the fallback when the response has no body', () => {
