@@ -3,9 +3,11 @@ import { Category, ResourceStatus } from '../types';
 
 const mockGet = jest.fn<(path: string) => Promise<unknown>>();
 const mockPost = jest.fn<(path: string, body?: unknown) => Promise<unknown>>();
+const mockDelete = jest.fn<(path: string) => Promise<unknown>>();
 const mockAxiosCreate = jest.fn(() => ({
   get: mockGet,
   post: mockPost,
+  delete: mockDelete,
   interceptors: { request: { use: jest.fn() } },
 }));
 
@@ -31,12 +33,14 @@ const RESOURCES_URL = '/api/resources/findByIds';
 const TAGS_URL = '/api/tags/findByIds';
 const FIND_URL = '/api/resources/find';
 const MINE_URL = '/api/resources/mine';
+const USERS_URL = '/api/users';
 const scoreUrl = (id: number) => `/api/score/findOneById/${id}`;
 
 describe('ApiClient', () => {
   beforeEach(() => {
     mockGet.mockReset();
     mockPost.mockReset();
+    mockDelete.mockReset();
     mockAxiosCreate.mockClear();
   });
 
@@ -540,6 +544,94 @@ describe('ApiClient', () => {
 
         await expect(client.getMyResources()).rejects.toThrow('Network error');
       });
+    });
+  });
+
+  describe('inviteStaffUser', () => {
+    const request = {
+      email: 'jane.doe@example.com',
+      firstName: 'Jane',
+      lastName: 'Doe',
+      role: 'COMMUNITY_STAFF' as const,
+    };
+
+    const created = {
+      id: 7,
+      ...request,
+      cognitoStatus: 'FORCE_CHANGE_PASSWORD' as const,
+    };
+
+    let client: InstanceType<typeof ApiClient>;
+
+    beforeEach(() => {
+      client = new ApiClient();
+    });
+
+    describe('tests a successful method call', () => {
+      it('sends the new user to the invite endpoint', async () => {
+        mockPost.mockResolvedValue({ data: created });
+        await client.inviteStaffUser(request);
+
+        expect(mockPost).toHaveBeenCalledWith(USERS_URL, request);
+      });
+
+      it('returns the created user', async () => {
+        mockPost.mockResolvedValue({ data: created });
+
+        await expect(client.inviteStaffUser(request)).resolves.toEqual(created);
+      });
+    });
+
+    describe('tests method when the request fails', () => {
+      it.each([409, 429, 502])('rethrows an HTTP %s error', async (status) => {
+        const error = { isAxiosError: true, response: { status } };
+        mockPost.mockRejectedValue(error);
+
+        await expect(client.inviteStaffUser(request)).rejects.toBe(error);
+      });
+    });
+  });
+
+  describe('removeStaffUser', () => {
+    const removed = {
+      status: 'COMMUNITY_STAFF' as const,
+      firstName: 'Jane',
+      lastName: 'Doe',
+      email: 'jane.doe@example.com',
+    };
+
+    let client: InstanceType<typeof ApiClient>;
+
+    beforeEach(() => {
+      client = new ApiClient();
+    });
+
+    describe('tests a successful method call', () => {
+      it('sends a delete request for the given user ID', async () => {
+        mockDelete.mockResolvedValue({ data: removed });
+
+        await client.removeStaffUser(7);
+
+        expect(mockDelete).toHaveBeenCalledWith(`${USERS_URL}/7`);
+      });
+
+      it('returns the removed user', async () => {
+        mockDelete.mockResolvedValue({ data: removed });
+
+        await expect(client.removeStaffUser(7)).resolves.toEqual(removed);
+      });
+    });
+
+    describe('tests method when the request fails', () => {
+      it.each([403, 404, 502])(
+        'rethrows an HTTP %s error unchanged',
+        async (status) => {
+          const error = { isAxiosError: true, response: { status } };
+          mockDelete.mockRejectedValue(error);
+
+          await expect(client.removeStaffUser(7)).rejects.toBe(error);
+        },
+      );
     });
   });
 });

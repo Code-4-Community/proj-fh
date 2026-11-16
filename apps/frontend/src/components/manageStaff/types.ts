@@ -102,3 +102,31 @@ export interface ManageStaffStatusBadgeProps {
   /** The status to render. */
   status: StaffStatus;
 }
+
+
+// Body for POST /api/users. 
+export interface InviteStaffUserRequest {
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: StaffRole;
+}
+
+// 201 response from POST /api/users
+export interface InviteStaffUserResponse {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: StaffRole;
+  cognitoStatus: 'FORCE_CHANGE_PASSWORD';
+}
+
+
+// 200 response from DELETE /api/users/:id. There is no id because TypeORM clears it on removal, so callers should use the id they sent.
+export interface RemoveStaffUserResponse {
+  email: string;
+  firstName: string;
+  lastName: string;
+  status: 'COMMUNITY_STAFF';
+}

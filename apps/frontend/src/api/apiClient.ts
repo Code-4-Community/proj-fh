@@ -9,6 +9,11 @@ import {
   type ReviewQueueResource,
   type ReviewQueueResourceResponse,
 } from '../components/reviewQueue/types';
+import {
+  type InviteStaffUserRequest,
+  type InviteStaffUserResponse,
+  type RemoveStaffUserResponse,
+} from '../components/manageStaff/types';
 
 /**
  * Turns a resource from the API into the shape the review queue tables display.
@@ -164,6 +169,34 @@ export class ApiClient {
     )) as ReviewQueueResourceResponse[];
 
     return resources.map(toReviewQueueResource);
+  }
+
+  /*
+   * Invites a staff or admin user by email. The backend creates them in Cognito,
+   * which emails a temporary password, then saves them to the database.
+   *
+   * @param user the new user's email, first name, last name, and role
+   * @returns the created user, including their database ID
+   */
+  public async inviteStaffUser(
+    user: InviteStaffUserRequest,
+  ): Promise<InviteStaffUserResponse> {
+    return this.post('/api/users', user) as Promise<InviteStaffUserResponse>;
+  }
+
+  /**
+   * Removes a community staff user from Cognito and the database. The backend
+   * rejects admins with a 403, so callers should check the role first.
+   *
+   * @param userId the database ID of the user to remove
+   * @returns the removed user's status, name, and email
+   */
+  public async removeStaffUser(
+    userId: number,
+  ): Promise<RemoveStaffUserResponse> {
+    return this.delete(
+      `/api/users/${userId}`,
+    ) as Promise<RemoveStaffUserResponse>;
   }
 
   private async get(path: string): Promise<unknown> {
