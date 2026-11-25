@@ -142,3 +142,18 @@ export interface ManageStaffAddModalProps {
   // Called with the trimmed form value when Send Invite is clicked.
   onSendInvite: (request: InviteStaffUserRequest) => void;
 }
+
+// Props to remove staff modal.
+export interface ManageStaffRemoveModalProps {
+  // Whether the modal is visible. The caller owns this state.
+  isOpen: boolean;
+  // The user whose Remove button was clicked. Admins get a notice instead of a confirm.
+  staffUser: StaffUser | null;
+  isSubmitting: boolean;
+  // Error from the last failed invite request, shown under the fields, or null for none.
+  errorMessage: string | null;
+  // Called when the user cancels or dismisses the modal.
+  onCancel: () => void;
+  // Called when the user confirms removing a community staff user.
+  onRemove: () => void;
+}
