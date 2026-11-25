@@ -174,3 +174,8 @@
   outline: var(--manage-staff-focus-outline);
   outline-offset: var(--manage-staff-focus-offset);
 }
+
+.manage-staff-modal-error {
+  color: var(--color-danger);
+  font-size: 14px;
+}

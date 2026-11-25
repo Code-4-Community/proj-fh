@@ -103,8 +103,7 @@ export interface ManageStaffStatusBadgeProps {
   status: StaffStatus;
 }
 
-
-// Body for POST /api/users. 
+// Body for POST /api/users.
 export interface InviteStaffUserRequest {
   email: string;
   firstName: string;
@@ -122,11 +121,24 @@ export interface InviteStaffUserResponse {
   cognitoStatus: 'FORCE_CHANGE_PASSWORD';
 }
 
-
 // 200 response from DELETE /api/users/:id. There is no id because TypeORM clears it on removal, so callers should use the id they sent.
 export interface RemoveStaffUserResponse {
   email: string;
   firstName: string;
   lastName: string;
   status: 'COMMUNITY_STAFF';
+}
+
+// Props for the add staff modal.
+export interface ManageStaffAddModalProps {
+  // Whether the modal is visible. The caller owns this state.
+  isOpen: boolean;
+  // Whether the invite request is in flight. Disables Send Invite to prevent double submits.
+  isSubmitting: boolean;
+  // Error from the last failed invite request, shown under the fields, or null for none.
+  errorMessage: string | null;
+  // Called when the user cancels or dismisses the modal.
+  onCancel: () => void;
+  // Called with the trimmed form value when Send Invite is clicked.
+  onSendInvite: (request: InviteStaffUserRequest) => void;
 }
