@@ -129,31 +129,36 @@ export interface RemoveStaffUserResponse {
   status: 'COMMUNITY_STAFF';
 }
 
-// Props for the add staff modal.
+/**
+ * Props for the add staff modal.
+ */
 export interface ManageStaffAddModalProps {
-  // Whether the modal is visible. The caller owns this state.
+  /** Whether the modal is visible. The caller owns this state. */
   isOpen: boolean;
-  // Whether the invite request is in flight. Disables Send Invite to prevent double submits.
+  /** Whether the invite request is in flight. Disables Send Invite to prevent double submits. */
   isSubmitting: boolean;
-  // Error from the last failed invite request, shown under the fields, or null for none.
+  /** Error from the last failed invite, shown under the fields, or null for none. */
   errorMessage: string | null;
-  // Called when the user cancels or dismisses the modal.
+  /** Called when the user cancels or dismisses the modal. */
   onCancel: () => void;
-  // Called with the trimmed form value when Send Invite is clicked.
+  /** Called with the trimmed form values when Send Invite is clicked. */
   onSendInvite: (request: InviteStaffUserRequest) => void;
 }
 
-// Props to remove staff modal.
+/**
+ * Props for the remove staff modal.
+ */
 export interface ManageStaffRemoveModalProps {
-  // Whether the modal is visible. The caller owns this state.
+  /** Whether the modal is visible. The caller owns this state. */
   isOpen: boolean;
-  // The user whose Remove button was clicked. Admins get a notice instead of a confirm.
+  /** The user whose Remove button was clicked. Admins get a notice instead of a confirm. */
   staffUser: StaffUser | null;
+  /** Whether the remove request is in flight. Disables Remove to prevent double submits. */
   isSubmitting: boolean;
-  // Error from the last failed invite request, shown under the fields, or null for none.
+  /** Error from the last failed remove, shown in the modal, or null for none. */
   errorMessage: string | null;
-  // Called when the user cancels or dismisses the modal.
+  /** Called when the user cancels or dismisses the modal. */
   onCancel: () => void;
-  // Called when the user confirms removing a community staff user.
+  /** Called when the user confirms removing a community staff user. */
   onRemove: () => void;
 }

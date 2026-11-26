@@ -48,6 +48,7 @@ describe('getApiErrorMessage', () => {
       FALLBACK,
     );
   });
+
   it('returns the fallback when the message is empty', () => {
     expect(getApiErrorMessage(axiosError({ message: '' }), FALLBACK)).toBe(
       FALLBACK,

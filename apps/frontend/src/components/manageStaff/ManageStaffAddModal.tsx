@@ -12,12 +12,12 @@ import {
 
 // Text shown in the stadd add modal
 const ADD_STAFF_MODAL = {
-  title: 'Add Staff User',
-  description: 'They get an email invitation to set up thier account',
-  firstNameLabel: 'First Name',
-  lastNameLabel: 'Last Name',
-  emailLabel: 'Email',
-  roleLabel: 'Role',
+  title: 'Add staff user', // TODO: Replace with variable in the future
+  description: 'They get an email invitation to set up their account.', // TODO: Replace with variable in the future
+  firstNameLabel: 'First Name', // TODO: Replace with variable in the future
+  lastNameLabel: 'Last Name', // TODO: Replace with variable in the future
+  emailLabel: 'Email', // TODO: Replace with variable in the future
+  roleLabel: 'Role', // TODO: Replace with variable in the future
   placeholder: 'Enter here', // TODO: Replace with variable in the future
   rolePlaceholder: 'Select an option', // TODO: Replace with variable in the future
   cancelLabel: 'Cancel', // TODO: Replace with variable in the future
