@@ -12,13 +12,13 @@ interface ModalProps {
   description: string;
   /** Label of the cancel button. */
   cancelLabel: string;
-  /** Label of the confirm button. */
+  /** Label of the confirm button. Omit it, together with `onConfirm`, for a cancel-only modal. */
   confirmLabel?: string;
   /** Style of the confirm button. Defaults to `primary`. */
   confirmVariant?: ModalConfirmVariant;
   /** Disables the confirm button, e.g. while a required field is empty. Defaults to false. */
   confirmDisabled?: boolean;
-  /** Called when the confirm button is clicked. */
+  /** Called when the confirm button is clicked. Omit it, together with `confirmLabel`, for a cancel-only modal. */
   onConfirm?: () => void;
   /** Called when the cancel button is clicked, Escape is pressed, or the backdrop is clicked. */
   onCancel: () => void;
