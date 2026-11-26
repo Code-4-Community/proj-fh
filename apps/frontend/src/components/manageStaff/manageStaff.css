@@ -184,6 +184,6 @@
 .manage-staff-message-success {
   /* TODO: Use the Figma success color once it's added to styles.css */
   color: var(--color-text);
-  font-size: 14px;
+  font-size: var(--manage-staff-text-size);
   margin: 0;
 }

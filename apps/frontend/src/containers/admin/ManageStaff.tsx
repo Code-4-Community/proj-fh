@@ -152,6 +152,8 @@ const ManageStaff = () => {
   };
 
   const handleSendInvite = async (request: InviteStaffUserRequest) => {
+    // Ignore clicks that land during the close animation after a success.
+    if (!isAddModalOpen) return;
     setIsInviting(true);
     setInviteError(null);
     try {
@@ -182,6 +184,8 @@ const ManageStaff = () => {
   };
 
   const handleRemove = async () => {
+    // Ignore clicks that land during the close animation after a success.
+    if (!isRemoveModalOpen) return;
     // Captured before the request so a later click can't change which row is removed.
     const target = userToRemove;
     if (!target) return;
