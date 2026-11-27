@@ -34,4 +34,11 @@ export class StaffMemberResponse {
       'invited: has not set their own password yet. active: has. null: no stage could be determined, for example when the user has no Cognito account.',
   })
   onboardingStage!: OnboardingStage | null;
+
+  @ApiProperty({
+    example: '2026-11-27T16:05:48.000Z',
+    description:
+      'When the user was added. Users created before this field existed show the time it was added.',
+  })
+  createdAt!: Date;
 }

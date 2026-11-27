@@ -59,6 +59,8 @@ describe('UserInvitationService', () => {
     lastName: 'Doe',
     role: Status.COMMUNITY_STAFF,
   };
+  /** The creation time the fake database returns for the new row. */
+  const CREATED_AT = new Date('2026-11-27T16:05:48.000Z');
 
   beforeEach(() => {
     queryBuilder = {
@@ -67,7 +69,10 @@ describe('UserInvitationService', () => {
     };
     repo = {
       createQueryBuilder: jest.fn(() => queryBuilder),
-      insert: jest.fn().mockResolvedValue({ identifiers: [{ id: 5 }] }),
+      insert: jest.fn().mockResolvedValue({
+        identifiers: [{ id: 5 }],
+        generatedMaps: [{ id: 5, createdAt: CREATED_AT }],
+      }),
     };
     cognito = {
       userPoolId: 'us-east-2_test',
@@ -101,6 +106,7 @@ describe('UserInvitationService', () => {
         firstName: 'Jane',
         lastName: 'Doe',
         role: Status.COMMUNITY_STAFF,
+        createdAt: CREATED_AT,
         cognitoStatus: 'FORCE_CHANGE_PASSWORD',
       });
       expect(cognito.createInvitedUser).toHaveBeenCalledWith('jane.doe@example.com');

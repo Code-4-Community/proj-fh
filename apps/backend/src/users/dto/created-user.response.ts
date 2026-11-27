@@ -24,4 +24,11 @@ export class CreatedUserResponse {
       'Cognito account status. The user must set a new password at first sign-in.',
   })
   cognitoStatus!: 'FORCE_CHANGE_PASSWORD';
+
+  @ApiProperty({
+    example: '2026-11-27T16:05:48.000Z',
+    description:
+      'When the user was added. Users created before this field existed show the time it was added.',
+  })
+  createdAt!: Date;
 }

@@ -49,7 +49,11 @@ export class UserInvitationService {
       );
     }
 
-    const id = await this.saveDatabaseUser(dto, email, cognitoUsername);
+    const { id, createdAt } = await this.saveDatabaseUser(
+      dto,
+      email,
+      cognitoUsername,
+    );
 
     return {
       id,
@@ -57,6 +61,7 @@ export class UserInvitationService {
       firstName: dto.firstName,
       lastName: dto.lastName,
       role: dto.role,
+      createdAt,
       cognitoStatus: 'FORCE_CHANGE_PASSWORD',
     };
   }
@@ -109,12 +114,15 @@ export class UserInvitationService {
     }
   }
 
-  /** Inserts the database row and returns its id. Rolls back Cognito on failure. */
+  /**
+   * Inserts the database row and returns its id and creation time.
+   * Rolls back Cognito on failure.
+   */
   private async saveDatabaseUser(
     dto: CreateUserDto,
     email: string,
     cognitoUsername: string,
-  ): Promise<number> {
+  ): Promise<{ id: number; createdAt: Date }> {
     try {
       const result = await this.repo.insert({
         email,
@@ -122,7 +130,12 @@ export class UserInvitationService {
         lastName: dto.lastName,
         status: dto.role,
       });
-      return (result.identifiers[0] as { id: number }).id;
+      // generatedMaps holds the values Postgres generated: the id and the createdAt default.
+      const generated = result.generatedMaps[0] as {
+        id: number;
+        createdAt: Date;
+      };
+      return { id: generated.id, createdAt: generated.createdAt };
     } catch (err) {
       this.logger.error({
         msg: 'Database save failed after the Cognito user was created',
