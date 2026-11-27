@@ -187,3 +187,12 @@
   font-size: var(--manage-staff-text-size);
   margin: 0;
 }
+
+.manage-staff-message {
+  font-size: var(--manage-staff-font-size);
+  margin: 0;
+}
+
+.manage-staff-message-error {
+  color: var(--color-danger);
+}

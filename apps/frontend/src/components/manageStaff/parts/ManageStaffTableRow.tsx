@@ -18,7 +18,7 @@ const ManageStaffTableRow = ({
   const { id, firstName, lastName, email, role, dateAdded, status } = staffUser;
   const fullName = `${firstName} ${lastName}`;
 
-  return (
+    return (
     <Table.Row>
       <Table.Cell className="manage-staff-table-cell">{fullName}</Table.Cell>
       <Table.Cell className="manage-staff-table-cell">{email}</Table.Cell>
@@ -29,7 +29,7 @@ const ManageStaffTableRow = ({
         {formatDate(dateAdded)}
       </Table.Cell>
       <Table.Cell className="manage-staff-table-cell">
-        <ManageStaffStatusBadge status={status} />
+        {status && <ManageStaffStatusBadge status={status} />}
       </Table.Cell>
       <Table.Cell className="manage-staff-table-cell">
         <Button

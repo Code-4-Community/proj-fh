@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { Category, ResourceStatus } from '../types';
+import { StaffStatus } from '../components/manageStaff/types';
 
 const mockGet = jest.fn<(path: string) => Promise<unknown>>();
 const mockPost = jest.fn<(path: string, body?: unknown) => Promise<unknown>>();
@@ -35,6 +36,12 @@ const FIND_URL = '/api/resources/find';
 const MINE_URL = '/api/resources/mine';
 const USERS_URL = '/api/users';
 const scoreUrl = (id: number) => `/api/score/findOneById/${id}`;
+
+/** An error shaped like the one axios throws for an HTTP error status. */
+const axiosError = (status: number) => ({
+  isAxiosError: true,
+  response: { status },
+});
 
 describe('ApiClient', () => {
   beforeEach(() => {
@@ -547,6 +554,108 @@ describe('ApiClient', () => {
     });
   });
 
+  describe('getStaffUsers', () => {
+    /** A backend staff row; override any field per test. */
+    const backendMember = (overrides: Record<string, unknown> = {}) => ({
+      id: 4,
+      email: 'dkim@example.org',
+      firstName: 'Daniel',
+      lastName: 'Kim',
+      role: 'COMMUNITY_STAFF',
+      createdAt: '2026-10-27T14:30:00.000Z',
+      onboardingStage: 'invited',
+      ...overrides,
+    });
+
+    let client: InstanceType<typeof ApiClient>;
+
+    beforeEach(() => {
+      client = new ApiClient();
+    });
+
+    describe('tests a successful method call', () => {
+      it('requests the staff list', async () => {
+        mockGet.mockResolvedValue({ data: [] });
+
+        await client.getStaffUsers();
+
+        expect(mockGet).toHaveBeenCalledWith(USERS_URL);
+      });
+
+      it("maps a staff row to the table's display shape", async () => {
+        mockGet.mockResolvedValue({ data: [backendMember()] });
+
+        await expect(client.getStaffUsers()).resolves.toEqual([
+          {
+            id: 4,
+            firstName: 'Daniel',
+            lastName: 'Kim',
+            email: 'dkim@example.org',
+            role: 'COMMUNITY_STAFF',
+            dateAdded: new Date('2026-10-27T14:30:00.000Z'),
+            status: StaffStatus.INVITED,
+          },
+        ]);
+      });
+
+      it('converts createdAt from a string to a Date', async () => {
+        mockGet.mockResolvedValue({ data: [backendMember()] });
+
+        const [user] = await client.getStaffUsers();
+
+        expect(user.dateAdded).toBeInstanceOf(Date);
+        expect(user.dateAdded.toISOString()).toBe('2026-10-27T14:30:00.000Z');
+      });
+
+      it.each([
+        ['invited', StaffStatus.INVITED],
+        ['active', StaffStatus.ACTIVE],
+        [null, null],
+        ['unknown', null],
+      ])('maps onboardingStage %s to %s', async (onboardingStage, expected) => {
+        mockGet.mockResolvedValue({
+          data: [backendMember({ onboardingStage })],
+        });
+
+        const [user] = await client.getStaffUsers();
+
+        expect(user.status).toBe(expected);
+      });
+
+      it('keeps the order the backend sends', async () => {
+        mockGet.mockResolvedValue({
+          data: [
+            backendMember({ id: 3 }),
+            backendMember({ id: 1 }),
+            backendMember({ id: 2 }),
+          ],
+        });
+
+        const result = await client.getStaffUsers();
+
+        expect(result.map((user) => user.id)).toEqual([3, 1, 2]);
+      });
+
+      it('returns an empty list when there are no staff', async () => {
+        mockGet.mockResolvedValue({ data: [] });
+
+        await expect(client.getStaffUsers()).resolves.toEqual([]);
+      });
+    });
+
+    describe('tests method when the request fails', () => {
+      it.each([403, 404, 502])(
+        'rethrows an HTTP %s error unchanged',
+        async (status) => {
+          const error = axiosError(status);
+          mockGet.mockRejectedValue(error);
+
+          await expect(client.getStaffUsers()).rejects.toBe(error);
+        },
+      );
+    });
+  });
+
   describe('inviteStaffUser', () => {
     const request = {
       email: 'jane.doe@example.com',
@@ -558,6 +667,7 @@ describe('ApiClient', () => {
     const created = {
       id: 7,
       ...request,
+      createdAt: '2026-11-27T16:05:48.000Z',
       cognitoStatus: 'FORCE_CHANGE_PASSWORD' as const,
     };
 
@@ -570,6 +680,7 @@ describe('ApiClient', () => {
     describe('tests a successful method call', () => {
       it('sends the new user to the invite endpoint', async () => {
         mockPost.mockResolvedValue({ data: created });
+
         await client.inviteStaffUser(request);
 
         expect(mockPost).toHaveBeenCalledWith(USERS_URL, request);
@@ -583,12 +694,15 @@ describe('ApiClient', () => {
     });
 
     describe('tests method when the request fails', () => {
-      it.each([409, 429, 502])('rethrows an HTTP %s error', async (status) => {
-        const error = { isAxiosError: true, response: { status } };
-        mockPost.mockRejectedValue(error);
+      it.each([409, 429, 502])(
+        'rethrows an HTTP %s error unchanged',
+        async (status) => {
+          const error = axiosError(status);
+          mockPost.mockRejectedValue(error);
 
-        await expect(client.inviteStaffUser(request)).rejects.toBe(error);
-      });
+          await expect(client.inviteStaffUser(request)).rejects.toBe(error);
+        },
+      );
     });
   });
 
@@ -626,7 +740,7 @@ describe('ApiClient', () => {
       it.each([403, 404, 502])(
         'rethrows an HTTP %s error unchanged',
         async (status) => {
-          const error = { isAxiosError: true, response: { status } };
+          const error = axiosError(status);
           mockDelete.mockRejectedValue(error);
 
           await expect(client.removeStaffUser(7)).rejects.toBe(error);

@@ -54,7 +54,7 @@ export interface StaffUser {
   /** Date the user was added, shown as mm/dd/yyyy in the Date Added column. */
   dateAdded: Date;
   /** Status, shown as a badge in the Status column. */
-  status: StaffStatus;
+  status: StaffStatus | null;
 }
 
 /**
@@ -118,6 +118,7 @@ export interface InviteStaffUserResponse {
   firstName: string;
   lastName: string;
   role: StaffRole;
+  createdAt: string;
   cognitoStatus: 'FORCE_CHANGE_PASSWORD';
 }
 
@@ -162,3 +163,31 @@ export interface ManageStaffRemoveModalProps {
   /** Called when the user confirms removing a community staff user. */
   onRemove: () => void;
 }
+
+/**
+ * One row from GET /api/users, as the backend sends it.
+ */
+export interface StaffMemberResponse {
+  /** The user's database ID. */
+  id: number;
+  /** The user's email. */
+  email: string;
+  /** The user's first name. */
+  firstName: string;
+  /** The user's last name. */
+  lastName: string;
+  /** The user's role. */
+  role: StaffRole;
+  /** When the user was added, as an ISO timestamp. */
+  createdAt: string;
+  /**
+   * "invited", "active", or null. Typed loosely because #126's review may
+   * rename the null case; anything other than "invited" or "active" means no badge.
+   */
+  onboardingStage: string | null;
+}
+
+/**
+ * Where the staff list request is: still loading, failed, or loaded.
+ */
+export type ManageStaffLoadState = 'loading' | 'error' | 'success';

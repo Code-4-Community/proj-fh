@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Flex, Text } from '@chakra-ui/react';
 import apiClient from '../../api/apiClient';
 import ManageStaffAddModal from '../../components/manageStaff/ManageStaffAddModal';
@@ -10,82 +10,16 @@ import {
   StaffStatus,
   type InviteStaffUserRequest,
   type InviteStaffUserResponse,
+  type ManageStaffLoadState,
   type StaffUser,
 } from '../../components/manageStaff/types';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import '../../components/manageStaff/manageStaff.css';
 
-/**
- * Hardcoded staff users that make the page match the design for now.
- * Their ids are negative so they can never match a real user in the
- * database: Remove deletes them from the page only, never through the API.
- * TODO: Replace with data from GET /api/users once that endpoint exists.
- */
-const STAFF_USERS: StaffUser[] = [
-  // TODO: Replace with variable in the future
-  {
-    id: -1,
-    firstName: 'Maria',
-    lastName: 'Santos',
-    email: 'msantos@example.org',
-    role: 'COMMUNITY_STAFF',
-    dateAdded: new Date(2026, 8, 14),
-    status: StaffStatus.ACTIVE,
-  },
-  // TODO: Replace with variable in the future
-  {
-    id: -2,
-    firstName: 'James',
-    lastName: 'Chen',
-    email: 'jchen@example.org',
-    role: 'COMMUNITY_STAFF',
-    dateAdded: new Date(2026, 8, 14),
-    status: StaffStatus.ACTIVE,
-  },
-  // TODO: Replace with variable in the future
-  {
-    id: -3,
-    firstName: 'Aisha',
-    lastName: 'Johnson',
-    email: 'ajohnson@example.org',
-    role: 'ADMIN',
-    dateAdded: new Date(2026, 8, 2),
-    status: StaffStatus.ACTIVE,
-  },
-  // TODO: Replace with variable in the future
-  {
-    id: -4,
-    firstName: 'Daniel',
-    lastName: 'Kim',
-    email: 'dkim@example.org',
-    role: 'COMMUNITY_STAFF',
-    dateAdded: new Date(2026, 9, 27),
-    status: StaffStatus.INVITED,
-  },
-  // TODO: Replace with variable in the future
-  {
-    id: -5,
-    firstName: 'Elena',
-    lastName: 'Rossi',
-    email: 'erossi@example.org',
-    role: 'COMMUNITY_STAFF',
-    dateAdded: new Date(2026, 9, 5),
-    status: StaffStatus.ACTIVE,
-  },
-  // TODO: Replace with variable in the future
-  {
-    id: -6,
-    firstName: 'Marcus',
-    lastName: 'Brown',
-    email: 'mbrown@example.org',
-    role: 'COMMUNITY_STAFF',
-    dateAdded: new Date(2026, 9, 12),
-    status: StaffStatus.ACTIVE,
-  },
-];
-
 /** Text shown by the page outside its components. */
 const MANAGE_STAFF_TEXT = {
+  loadingMessage: 'Loading staff…', // TODO: Replace with variable in the future
+  loadErrorMessage: "Couldn't load staff. Please try again later.", // TODO: Replace with variable in the future
   inviteErrorFallback: 'The invite could not be sent. Try again.', // TODO: Replace with variable in the future
   removeErrorFallback: 'The user could not be removed. Try again.', // TODO: Replace with variable in the future
 };
@@ -103,24 +37,26 @@ const toStaffUser = (invited: InviteStaffUserResponse): StaffUser => ({
   lastName: invited.lastName,
   email: invited.email,
   role: invited.role,
-  // TODO: Replace with the user's created_at once the users table has it
-  dateAdded: new Date(),
-  // TODO: Remove hardcoding once Active/Invited data pulling is implemented
+  // createdAt arrives as an ISO string; formatDate needs a Date
+  dateAdded: new Date(invited.createdAt),
+  // A new invite is always on its temporary password (cognitoStatus FORCE_CHANGE_PASSWORD).
   status: StaffStatus.INVITED,
 });
 
 /**
- * Manage Staff page: lists staff users with their role and status, lets
- * admins search them by name or email, invite new users, and remove community
- * staff. Owns the users, the search text, both modals' state, and the API
- * calls, and passes each component only the data it renders. Cancel is
+ * Manage Staff page: loads staff users from the backend, lists them with their
+ * role, date added, and status, lets admins search them by name or email,
+ * invite new users, and remove community staff. Owns the loaded users, the
+ * request's loading and error state, the search text, both modals' state, and
+ * the API calls, and passes each component only the data it renders. Cancel is
  * ignored while a request is in flight, so a cancelled modal never hides a
  * request that still completes.
  *
  * @returns The Manage Staff page.
  */
 const ManageStaff = () => {
-  const [staffUsers, setStaffUsers] = useState<StaffUser[]>(STAFF_USERS);
+  const [staffUsers, setStaffUsers] = useState<StaffUser[]>([]);
+  const [loadState, setLoadState] = useState<ManageStaffLoadState>('loading');
   const [searchText, setSearchText] = useState('');
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
@@ -132,6 +68,24 @@ const ManageStaff = () => {
   const [userToRemove, setUserToRemove] = useState<StaffUser | null>(null);
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Stops a response that arrives after the page unmounts from updating state.
+    let ignore = false;
+    apiClient
+      .getStaffUsers()
+      .then((loaded) => {
+        if (ignore) return;
+        setStaffUsers(loaded);
+        setLoadState('success');
+      })
+      .catch(() => {
+        if (!ignore) setLoadState('error');
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
 
   const query = searchText.trim().toLowerCase();
   const visibleStaffUsers = staffUsers.filter(
@@ -189,28 +143,16 @@ const ManageStaff = () => {
     // Captured before the request so a later click can't change which row is removed.
     const target = userToRemove;
     if (!target) return;
-
-    /** Drops the row from the page and reports success. */
-    const removeRow = () => {
+    setIsRemoving(true);
+    setRemoveError(null);
+    try {
+      await apiClient.removeStaffUser(target.id);
       setStaffUsers((current) =>
         current.filter((user) => user.id !== target.id),
       );
       setIsRemoveModalOpen(false);
       // TODO: Match the Figma success state (toast or banner)
       setSuccessMessage(`${target.firstName} ${target.lastName} was removed.`);
-    };
-
-    // TODO: Remove once rows come from GET /api/users. Placeholder rows don't exist in the database.
-    if (target.id < 0) {
-      removeRow();
-      return;
-    }
-
-    setIsRemoving(true);
-    setRemoveError(null);
-    try {
-      await apiClient.removeStaffUser(target.id);
-      removeRow();
     } catch (error) {
       setRemoveError(
         getApiErrorMessage(error, MANAGE_STAFF_TEXT.removeErrorFallback),
@@ -230,10 +172,25 @@ const ManageStaff = () => {
           </Text>
         )}
         <ManageStaffSearchBar value={searchText} onChange={setSearchText} />
-        <ManageStaffTable
-          staffUsers={visibleStaffUsers}
-          onRemoveClick={handleRemoveClick}
-        />
+        {loadState === 'loading' && (
+          <Text role="status" className="manage-staff-message">
+            {MANAGE_STAFF_TEXT.loadingMessage}
+          </Text>
+        )}
+        {loadState === 'error' && (
+          <Text
+            role="alert"
+            className="manage-staff-message manage-staff-message-error"
+          >
+            {MANAGE_STAFF_TEXT.loadErrorMessage}
+          </Text>
+        )}
+        {loadState === 'success' && (
+          <ManageStaffTable
+            staffUsers={visibleStaffUsers}
+            onRemoveClick={handleRemoveClick}
+          />
+        )}
       </Flex>
       <ManageStaffAddModal
         isOpen={isAddModalOpen}

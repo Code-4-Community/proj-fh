@@ -9,11 +9,15 @@ import {
   type ReviewQueueResource,
   type ReviewQueueResourceResponse,
 } from '../components/reviewQueue/types';
+
 import {
   type InviteStaffUserRequest,
   type InviteStaffUserResponse,
   type RemoveStaffUserResponse,
+  type StaffMemberResponse,
+  type StaffUser,
 } from '../components/manageStaff/types';
+import { mapOnboardingStage } from '../components/manageStaff/mapOnboardingStage';
 
 /**
  * Turns a resource from the API into the shape the review queue tables display.
@@ -148,6 +152,27 @@ export class ApiClient {
           status === null || !REVIEW_QUEUE_HIDDEN_STATUSES.includes(status),
       )
       .sort((a, b) => a.resourceId - b.resourceId);
+  }
+
+
+    /**
+   * Retrieves every admin and community staff user in the Staff Management
+   * table's display shape. The backend already sorts them by id, oldest first.
+   *
+   * @returns the staff users
+   */
+  public async getStaffUsers(): Promise<StaffUser[]> {
+    const members = (await this.get('/api/users')) as StaffMemberResponse[];
+    return members.map((member) => ({
+      id: member.id,
+      firstName: member.firstName,
+      lastName: member.lastName,
+      email: member.email,
+      role: member.role,
+      // createdAt arrives as an ISO string; formatDate needs a Date
+      dateAdded: new Date(member.createdAt),
+      status: mapOnboardingStage(member.onboardingStage),
+    }));
   }
 
   /**
