@@ -6,6 +6,11 @@ import { Status } from './types';
 import { OnboardingStage } from './onboarding-stage';
 import { CognitoAdminService } from '../cognito/cognito-admin.service';
 
+
+/** A predictable creation time for each fake user: November <id>, 2026. */
+const createdAtFor = (id: number): Date =>
+  new Date(Date.UTC(2026, 10, id, 12));
+
 /** Builds a database user with predictable names. */
 const makeUser = (
   id: number,
@@ -18,6 +23,7 @@ const makeUser = (
     firstName: `First${id}`,
     lastName: `Last${id}`,
     status,
+    createdAt: createdAtFor(id),
   }) as User;
 
 /**
@@ -77,6 +83,7 @@ describe('UsersService.findStaffWithOnboardingStage', () => {
         firstName: 'First1',
         lastName: 'Last1',
         role: Status.ADMIN,
+        createdAt: createdAtFor(1),
         onboardingStage: OnboardingStage.ACTIVE,
       },
       {
@@ -85,6 +92,7 @@ describe('UsersService.findStaffWithOnboardingStage', () => {
         firstName: 'First2',
         lastName: 'Last2',
         role: Status.COMMUNITY_STAFF,
+        createdAt: createdAtFor(2),
         onboardingStage: OnboardingStage.INVITED,
       },
     ]);
