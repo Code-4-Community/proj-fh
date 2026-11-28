@@ -17,6 +17,7 @@
   --manage-staff-radius: 4px;
   --manage-staff-add-button-height: 36px;
   --manage-staff-add-button-padding-x: 24px;
+  --manage-staff-banner-padding: 10px var(--manage-staff-search-padding-x);
   --manage-staff-search-height: 38px;
   --manage-staff-search-padding-x: 12px;
   --manage-staff-row-height: 40px;
@@ -181,11 +182,16 @@
   margin: 0;
 }
 
-.manage-staff-message-success {
-  /* TODO: Use the Figma success color once it's added to styles.css */
-  color: var(--color-text);
-  font-size: var(--manage-staff-text-size);
+/* Confirmation shown at the top of the page after an invite or removal */
+.manage-staff-banner {
   margin: 0;
+  padding: var(--manage-staff-banner-padding);
+  font-family: var(--font-family-base);
+  font-size: var(--manage-staff-font-size);
+  color: var(--color-text);
+  background: var(--manage-staff-surface-light);
+  border: var(--manage-staff-border);
+  border-radius: var(--manage-staff-radius);
 }
 
 .manage-staff-message {

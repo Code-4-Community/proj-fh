@@ -54,7 +54,6 @@ const ManageStaffRemoveModal = ({
       description={REMOVE_STAFF_MODAL.description}
       cancelLabel={REMOVE_STAFF_MODAL.cancelLabel}
       confirmLabel={REMOVE_STAFF_MODAL.confirmLabel}
-      confirmVariant="danger"
       confirmDisabled={isSubmitting}
       onConfirm={onRemove}
       onCancel={onCancel}

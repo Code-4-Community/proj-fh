@@ -69,6 +69,15 @@ const ManageStaff = () => {
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
 
+const MANAGE_STAFF_TEXT = {
+  loadingMessage: 'Loading staff…', // TODO: Replace with variable in the future
+  loadErrorMessage: "Couldn't load staff. Please try again later.", // TODO: Replace with variable in the future
+  inviteSuccessPrefix: 'Invitation sent to', // TODO: Replace with variable in the future
+  removeSuccessMessage: 'Staff user removed', // TODO: Replace with variable in the future
+  inviteErrorFallback: 'The invite could not be sent. Try again.', // TODO: Replace with variable in the future
+  removeErrorFallback: 'The user could not be removed. Try again.', // TODO: Replace with variable in the future
+};
+
   useEffect(() => {
     // Stops a response that arrives after the page unmounts from updating state.
     let ignore = false;
@@ -114,8 +123,9 @@ const ManageStaff = () => {
       const invited = await apiClient.inviteStaffUser(request);
       setStaffUsers((current) => [...current, toStaffUser(invited)]);
       setIsAddModalOpen(false);
-      // TODO: Match the Figma success state (toast or banner)
-      setSuccessMessage(`Invite sent to ${invited.email}.`);
+      setSuccessMessage(
+        `${MANAGE_STAFF_TEXT.inviteSuccessPrefix} ${invited.email}`,
+      );
     } catch (error) {
       setInviteError(
         getApiErrorMessage(error, MANAGE_STAFF_TEXT.inviteErrorFallback),
@@ -151,8 +161,7 @@ const ManageStaff = () => {
         current.filter((user) => user.id !== target.id),
       );
       setIsRemoveModalOpen(false);
-      // TODO: Match the Figma success state (toast or banner)
-      setSuccessMessage(`${target.firstName} ${target.lastName} was removed.`);
+      setSuccessMessage(MANAGE_STAFF_TEXT.removeSuccessMessage);
     } catch (error) {
       setRemoveError(
         getApiErrorMessage(error, MANAGE_STAFF_TEXT.removeErrorFallback),
@@ -162,15 +171,15 @@ const ManageStaff = () => {
     }
   };
 
-  return (
+    return (
     <Flex direction="column" className="manage-staff">
+      {successMessage && (
+        <Text className="manage-staff-banner" role="status">
+          {successMessage}
+        </Text>
+      )}
       <ManageStaffHeader onAddStaffClick={handleAddStaffClick} />
       <Flex direction="column" className="manage-staff-content">
-        {successMessage && (
-          <Text className="manage-staff-message-success" role="status">
-            {successMessage}
-          </Text>
-        )}
         <ManageStaffSearchBar value={searchText} onChange={setSearchText} />
         {loadState === 'loading' && (
           <Text role="status" className="manage-staff-message">
@@ -210,5 +219,4 @@ const ManageStaff = () => {
     </Flex>
   );
 };
-
 export default ManageStaff;
