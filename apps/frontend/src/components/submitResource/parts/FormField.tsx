@@ -1,8 +1,16 @@
-import { Flex } from '@chakra-ui/react';
-import { FieldDefinition, FieldChangeHandler, FormValue, YesNoUnsureAnswer } from '../types';
+import {
+  FieldDefinition,
+  FieldChangeHandler,
+  FormValue,
+  YesNoUnsureAnswer,
+} from '../types';
 import ShortTextField from './ShortTextField';
 import LongTextField from './LongTextField';
 import ImageUploadField from './ImageUploadField';
+import DropDownSelectField from './DropDownSelectField';
+import MultipleSelectField from './MultipleSelectField';
+import SingleSelectField from './SingleSelectField';
+import YesNoUnsureField from './YesNoUnsureField';
 
 interface FormFieldProps {
   /** The field to render. */
@@ -23,24 +31,34 @@ interface FormFieldProps {
  * @returns The rendered field.
  */
 const FormField = ({ field, value, error, onChange }: FormFieldProps) => {
-    const shared = {field, error, onChange};
+  const shared = { field, error, onChange };
 
-    switch(field.inputType) {
-        case 'shortText':
-          return <ShortTextField {...shared} value={value as string} />;
-        case 'longText':
-          return <LongTextField {...shared} value={value as string} />;
-        case 'imageUpload':
-          return <ImageUploadField {...shared} value={value as File | null} />;
-        case 'singleSelect':
-          return <SingleSelectField {...shared} value={value as string} />;
-        case 'multipleSelect':
-          return <MultipleSelectField {...shared} value={value as string[]} />;
-        case 'dropDownSelect':
-          return <DropDownSelectField {...shared} value={value as string} />;
-        case 'yesNoUnsure':
-          return <YesNoUnsureField {...shared} value={value as Partial<Record<string, YesNoUnsureAnswer>>} />;
+  switch (field.inputType) {
+    case 'shortText':
+      return <ShortTextField {...shared} value={value as string} />;
+    case 'longText':
+      return <LongTextField {...shared} value={value as string} />;
+    case 'imageUpload':
+      return <ImageUploadField {...shared} value={value as File | null} />;
+    case 'singleSelect':
+      return <SingleSelectField {...shared} value={value as string} />;
+    case 'multipleSelect':
+      return <MultipleSelectField {...shared} value={value as string[]} />;
+    case 'dropDownSelect':
+      return <DropDownSelectField {...shared} value={value as string} />;
+    case 'yesNoUnsure':
+      return (
+        <YesNoUnsureField
+          {...shared}
+          value={value as Partial<Record<string, YesNoUnsureAnswer>>}
+        />
+      );
+    default: {
+      // If a new inputType is added without a case above, this line stops compiling.
+      const unhandled: never = field.inputType;
+      throw new Error(`Unknown field type: ${unhandled}`);
     }
+  }
 };
 
 export default FormField;

@@ -2,7 +2,7 @@ import { Box } from '@chakra-ui/react';
 import { FormSection } from '../types';
 
 interface TableOfContentsProps {
-  /** The sections on the page, listed in the same order. */
+  /** The sections on the page, listed in the same order as on the page. */
   sections: FormSection[];
 }
 

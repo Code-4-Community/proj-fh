@@ -23,14 +23,22 @@ interface FieldWrapperProps {
  * @param props - The field to label, its error and its input.
  * @returns The rendered field frame.
  */
-const FieldWrapper = ({ field, error, children, isGroup = false }: FieldWrapperProps) => {
+const FieldWrapper = ({
+  field,
+  error,
+  children,
+  isGroup = false,
+}: FieldWrapperProps) => {
   const label = (
     <>
       {field.label}
       {field.required && (
-        <span className="submit-resource-required" aria-hidden="true">
-          *
-        </span>
+        <>
+          <span className="submit-resource-required" aria-hidden="true">
+            *
+          </span>
+          <span className="submit-resource-visually-hidden"> (required)</span>
+        </>
       )}
     </>
   );
