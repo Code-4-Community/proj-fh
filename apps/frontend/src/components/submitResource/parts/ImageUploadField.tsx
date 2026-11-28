@@ -2,24 +2,31 @@ import { Box, Button, Flex } from '@chakra-ui/react';
 import { FieldComponentProps } from '../types';
 import FieldWrapper from './FieldWrapper';
 import { useRef, useState, type DragEvent } from 'react';
+import UploadIcon from './UploadIcon';
 
 /** Turns MIME types into the extensions shown to users, e.g. 'image/jpeg' → '.jpg'. */
-const formatTypes = (types: string[]) => 
-    types.map((type) => `.${type.split('/')[1].replace('jpeg', 'jpg')}`).join(', ');
+const formatTypes = (types: string[]) =>
+  types
+    .map((type) => `.${type.split('/')[1].replace('jpeg', 'jpg')}`)
+    .join(', ');
 
 /** Turns a byte count into a short size for messages, e.g. 5242880 → "5MB". */
-const formatSize = (bytes: number) => 
-    `${Math.round(bytes / (1024 * 1024))}MB`;
+const formatSize = (bytes: number) => `${Math.round(bytes / (1024 * 1024))}MB`;
 
-/*
+/**
  * Drag-and-drop zone for one image, e.g. for "Photo". Clicking the zone opens the file picker.
  * Files with the wrong type or over the size limit are rejected with a message instead of being stored.
  *
  * @param props - The field to render, the chosen file and error, and the change handler.
  * @returns The rendered image upload field.
  */
-const ImageUploadField = ({ field, value, error, onChange }: FieldComponentProps<File | null>) => {
-    const inputRef = useRef<HTMLInputElement>(null);
+const ImageUploadField = ({
+  field,
+  value,
+  error,
+  onChange,
+}: FieldComponentProps<File | null>) => {
+  const inputRef = useRef<HTMLInputElement>(null);
   const [fileError, setFileError] = useState<string>();
   const [isDragging, setIsDragging] = useState(false);
 
@@ -87,10 +94,10 @@ const ImageUploadField = ({ field, value, error, onChange }: FieldComponentProps
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
       >
-        <span className="submit-resource-dropzone-icon" aria-hidden="true">
-          ⇪
-        </span>
-        <Box className="submit-resource-dropzone-text">Drag and drop here to upload</Box>
+        <UploadIcon />
+        <Box className="submit-resource-dropzone-text">
+          Drag and drop here to upload
+        </Box>
         <Box className="submit-resource-dropzone-hint">
           {formatTypes(acceptedTypes)} up to {formatSize(maxSizeBytes)}
         </Box>
@@ -103,7 +110,10 @@ const ImageUploadField = ({ field, value, error, onChange }: FieldComponentProps
             type="button"
             variant="ghost"
             size="sm"
-            onClick={() => onChange(field.key, null)}
+            onClick={() => {
+              setFileError(undefined);
+              onChange(field.key, null);
+            }}
           >
             Remove
           </Button>
