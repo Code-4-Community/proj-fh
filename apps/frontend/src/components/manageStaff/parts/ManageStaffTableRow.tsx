@@ -18,10 +18,19 @@ const ManageStaffTableRow = ({
   const { id, firstName, lastName, email, role, dateAdded, status } = staffUser;
   const fullName = `${firstName} ${lastName}`;
 
+  // Lets a long email wrap after the @ instead of overflowing into the Role column.
+  const atIndex = email.lastIndexOf('@');
+  const emailLocalPart = email.slice(0, atIndex + 1);
+  const emailDomain = email.slice(atIndex + 1);
+
     return (
     <Table.Row>
       <Table.Cell className="manage-staff-table-cell">{fullName}</Table.Cell>
-      <Table.Cell className="manage-staff-table-cell">{email}</Table.Cell>
+      <Table.Cell className="manage-staff-table-cell">
+        {emailLocalPart}
+        <wbr />
+        {emailDomain}
+      </Table.Cell>
       <Table.Cell className="manage-staff-table-cell">
         {STAFF_ROLE_LABEL[role]}
       </Table.Cell>
