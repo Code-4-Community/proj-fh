@@ -69,14 +69,14 @@ const ManageStaff = () => {
   const [isRemoving, setIsRemoving] = useState(false);
   const [removeError, setRemoveError] = useState<string | null>(null);
 
-const MANAGE_STAFF_TEXT = {
-  loadingMessage: 'Loading staff…', // TODO: Replace with variable in the future
-  loadErrorMessage: "Couldn't load staff. Please try again later.", // TODO: Replace with variable in the future
-  inviteSuccessPrefix: 'Invitation sent to', // TODO: Replace with variable in the future
-  removeSuccessMessage: 'Staff user removed', // TODO: Replace with variable in the future
-  inviteErrorFallback: 'The invite could not be sent. Try again.', // TODO: Replace with variable in the future
-  removeErrorFallback: 'The user could not be removed. Try again.', // TODO: Replace with variable in the future
-};
+  const MANAGE_STAFF_TEXT = {
+    loadingMessage: 'Loading staff…', // TODO: Replace with variable in the future
+    loadErrorMessage: "Couldn't load staff. Please try again later.", // TODO: Replace with variable in the future
+    inviteSuccessPrefix: 'Invitation sent to', // TODO: Replace with variable in the future
+    removeSuccessMessage: 'Staff user removed', // TODO: Replace with variable in the future
+    inviteErrorFallback: 'The invite could not be sent. Try again.', // TODO: Replace with variable in the future
+    removeErrorFallback: 'The user could not be removed. Try again.', // TODO: Replace with variable in the future
+  };
 
   useEffect(() => {
     // Stops a response that arrives after the page unmounts from updating state.
@@ -171,7 +171,7 @@ const MANAGE_STAFF_TEXT = {
     }
   };
 
-    return (
+  return (
     <Flex direction="column" className="manage-staff">
       {successMessage && (
         <Text className="manage-staff-banner" role="status">

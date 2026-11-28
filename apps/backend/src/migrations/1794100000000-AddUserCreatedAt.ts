@@ -1,7 +1,7 @@
-import { MigrationInterface, QueryRunner} from 'typeorm';
+import { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AddUserCreatedAt1794100000000 implements MigrationInterface {
-    name = 'AddUserCreatedAt1794100000000';
+  name = 'AddUserCreatedAt1794100000000';
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     // Existing users get the migration time, since their real creation time was never stored.

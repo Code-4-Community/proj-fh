@@ -23,7 +23,7 @@ const ManageStaffTableRow = ({
   const emailLocalPart = email.slice(0, atIndex + 1);
   const emailDomain = email.slice(atIndex + 1);
 
-    return (
+  return (
     <Table.Row>
       <Table.Cell className="manage-staff-table-cell">{fullName}</Table.Cell>
       <Table.Cell className="manage-staff-table-cell">

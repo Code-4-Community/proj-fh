@@ -109,7 +109,9 @@ describe('UserInvitationService', () => {
         createdAt: CREATED_AT,
         cognitoStatus: 'FORCE_CHANGE_PASSWORD',
       });
-      expect(cognito.createInvitedUser).toHaveBeenCalledWith('jane.doe@example.com');
+      expect(cognito.createInvitedUser).toHaveBeenCalledWith(
+        'jane.doe@example.com',
+      );
       expect(repo.insert).toHaveBeenCalledWith({
         email: 'jane.doe@example.com',
         firstName: 'Jane',
@@ -118,9 +120,9 @@ describe('UserInvitationService', () => {
       });
 
       // Cognito must succeed before the database is touched.
-      expect(cognito.createInvitedUser.mock.invocationCallOrder[0]).toBeLessThan(
-        repo.insert.mock.invocationCallOrder[0],
-      );
+      expect(
+        cognito.createInvitedUser.mock.invocationCallOrder[0],
+      ).toBeLessThan(repo.insert.mock.invocationCallOrder[0]);
 
       const keys = Object.keys(result).join(' ').toLowerCase();
       expect(keys).not.toMatch(/password|token|secret/);
@@ -129,9 +131,12 @@ describe('UserInvitationService', () => {
     it('checks the database case-insensitively', async () => {
       await service.invite(dto);
 
-      expect(queryBuilder.where).toHaveBeenCalledWith('LOWER(u.email) = :email', {
-        email: 'jane.doe@example.com',
-      });
+      expect(queryBuilder.where).toHaveBeenCalledWith(
+        'LOWER(u.email) = :email',
+        {
+          email: 'jane.doe@example.com',
+        },
+      );
     });
   });
 
@@ -176,7 +181,9 @@ describe('UserInvitationService', () => {
     });
 
     it('surfaces the daily email limit clearly', async () => {
-      cognito.createInvitedUser.mockRejectedValue(awsError('LimitExceededException'));
+      cognito.createInvitedUser.mockRejectedValue(
+        awsError('LimitExceededException'),
+      );
 
       await expect(service.invite(dto)).rejects.toThrow(/email sending limit/);
     });

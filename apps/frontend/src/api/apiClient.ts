@@ -154,8 +154,7 @@ export class ApiClient {
       .sort((a, b) => a.resourceId - b.resourceId);
   }
 
-
-    /**
+  /**
    * Retrieves every admin and community staff user in the Staff Management
    * table's display shape. The backend already sorts them by id, oldest first.
    *
