@@ -183,3 +183,11 @@ export const CATEGORY_CHIP_TONE: Record<Category, CategoryChipTone> = {
  * Badge color for a status the frontend doesn't recognize.
  */
 export const UNKNOWN_STATUS_BADGE_TONE: AdminHomeTone = 'neutral';
+
+export const STATUS_BADGE_LABEL: Record<ResourceStatus, string> = {
+  [ResourceStatus.PENDING_REVIEW]: 'Pending',
+  [ResourceStatus.APPROVED_PUBLISHED]: 'Published',
+  [ResourceStatus.NEEDS_CHANGES]: 'Needs Changes',
+  [ResourceStatus.REJECTED]: 'Rejected',
+  [ResourceStatus.ARCHIVED]: 'Archived',
+};
