@@ -6,6 +6,6 @@ export default {
 		'^.+\\.[tj]sx?$': ['ts-jest', { tsconfig: '<rootDir>/tsconfig.spec.json' }],
 	},
 	moduleFileExtensions: ['ts', 'tsx', 'js', 'html'],
-	testMatch: ['<rootDir>/src/**/*.spec.ts(x)', '<rootDir>/src/**/*.test.ts?(x)'],
+	testMatch: ['<rootDir>/src/**/*.spec.ts?(x)', '<rootDir>/src/**/*.test.ts?(x)'],
 	coverageDirectory: '../../coverage/apps/frontend',
 };
