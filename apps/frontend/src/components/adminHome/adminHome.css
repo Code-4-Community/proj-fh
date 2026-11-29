@@ -8,6 +8,7 @@
   --admin-home-color-green: #6fa334;
   --admin-home-color-blue: #204c73;
   --admin-home-color-purple: #763f97;
+  --admin-home-color-gray: #717073;
   --admin-home-section-gap: 24px;
   --admin-home-heading-gap: 8px;
   --admin-home-card-gap: 16px;
@@ -34,6 +35,10 @@
   --admin-home-button-gap: 8px;
   --admin-home-item-gap: 16px;
   --admin-home-item-text-gap: 4px;
+  --admin-home-col-name-width: 46%;
+  --admin-home-col-category-width: 14%;
+  --admin-home-col-date-width: 18%;
+  --admin-home-col-status-width: 22%;
   --admin-home-col-name-width: 50%;
   --admin-home-col-category-width: 16%;
   --admin-home-col-date-width: 16%;
@@ -59,7 +64,6 @@
 .admin-home-table-column-header,
 .admin-home-table-cell,
 .admin-home-table-empty,
-.admin-home-category,
 .admin-home-category,
 .admin-home-badge,
 .admin-home-button,
@@ -234,6 +238,7 @@
 .admin-home-table-column-header {
   font-weight: var(--font-weight-bold);
   background: var(--color-surface-subtle);
+  white-space: nowrap;
 }
 
 /* Long values end in "…" instead of widening their column */
@@ -314,8 +319,9 @@
   color: var(--admin-home-color-green);
 }
 
-.admin-home-badge-neutral {
-  color: var(--color-text-muted);
+.admin-home-stat-card-neutral .admin-home-stat-label,
+.admin-home-stat-card-neutral .admin-home-stat-count {
+  color: var(--admin-home-color-gray);
 }
 
 /* Buttons, shared by Quick actions and the empty-state card */
