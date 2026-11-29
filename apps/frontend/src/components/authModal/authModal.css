@@ -1,0 +1,223 @@
+/* Design values only. Backdrop, centering, focus trapping and field label/helper linking come
+   from the Chakra Dialog and Field components. these rules override their look. The modal renders
+   in a portal outside the page, so variables are declared on its own elements. */
+.auth-backdrop {
+  --auth-backdrop-color: rgba(0, 0, 0, 0.45);
+
+  background: var(--auth-backdrop-color);
+}
+
+.auth-positioner {
+  --auth-accent: #49a2de;
+  --auth-accent-hover: #3b94d0;
+  --auth-width: 448px;
+  --auth-viewport-margin: 16px;
+  --auth-padding: 32px;
+  --auth-radius: 4px;
+  --auth-section-gap: 16px;
+  --auth-field-gap: 20px;
+  --auth-label-gap: 8px;
+  --auth-hint-gap: 6px;
+  --auth-title-size: 24px;
+  --auth-text-size: 12px;
+  --auth-hint-size: 10px;
+  --auth-control-height: 40px;
+  --auth-control-padding-x: 12px;
+  --auth-control-radius: 4px;
+  --auth-border: 1px solid var(--color-surface-muted);
+  --auth-disabled-opacity: 0.6;
+  --auth-focus-outline: 2px solid var(--auth-accent);
+  --auth-focus-offset: 2px;
+}
+
+.auth-panel {
+  box-sizing: border-box;
+  width: min(var(--auth-width), calc(100% - 2 * var(--auth-viewport-margin)));
+  max-width: none;
+  max-height: calc(100vh - 2 * var(--auth-viewport-margin));
+  overflow-y: auto;
+  padding: var(--auth-padding);
+  gap: var(--auth-section-gap);
+  border-radius: var(--auth-radius);
+  background: var(--color-surface);
+  font-family: var(--font-family-base);
+  font-size: var(--auth-text-size);
+  color: var(--color-text);
+}
+
+/* Header */
+.auth-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-title {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--auth-title-size);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+}
+
+.auth-description {
+  margin: 0;
+  font-size: var(--auth-text-size);
+  line-height: 1.5;
+  color: var(--color-text-muted);
+}
+
+/* Form */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--auth-field-gap);
+}
+
+/* Keeps a field and the link tucked under it (Forgot Password) closer than the other fields */
+.auth-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.auth-forgot {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.auth-field {
+  gap: var(--auth-label-gap);
+  align-items: stretch;
+}
+
+.auth-label {
+  gap: 2px;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--auth-text-size);
+  line-height: var(--line-height-tight);
+  color: var(--color-text);
+}
+
+.auth-required {
+  color: inherit;
+}
+
+.auth-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--auth-control-height);
+  padding: 0 var(--auth-control-padding-x);
+  border: var(--auth-border);
+  border-radius: var(--auth-control-radius);
+  background: var(--color-surface);
+  font-family: var(--font-family-base);
+  font-size: var(--auth-text-size);
+  color: var(--color-text);
+}
+
+.auth-input::placeholder {
+  color: var(--color-text-placeholder);
+}
+
+.auth-input:focus-visible {
+  outline: none;
+  border-color: var(--auth-accent);
+  box-shadow: 0 0 0 1px var(--auth-accent);
+}
+
+.auth-input[data-invalid] {
+  border-color: var(--color-danger);
+}
+
+.auth-hint,
+.auth-error-text {
+  margin: calc(var(--auth-hint-gap) - var(--auth-label-gap)) 0 0;
+  font-size: var(--auth-hint-size);
+  line-height: 1.4;
+}
+
+.auth-hint {
+  color: var(--color-text-muted);
+}
+
+.auth-error-text {
+  color: var(--color-danger);
+}
+
+/* Form-level messages */
+.auth-message {
+  margin: 0;
+  font-size: var(--auth-text-size);
+  line-height: 1.4;
+}
+
+.auth-message-error {
+  color: var(--color-danger);
+}
+
+.auth-message-notice {
+  color: var(--color-text-body);
+}
+
+/* Buttons */
+.auth-submit {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--auth-control-height);
+  border: 1px solid var(--auth-accent);
+  border-radius: var(--auth-control-radius);
+  background: var(--auth-accent);
+  font-family: var(--font-family-base);
+  font-size: var(--auth-text-size);
+  color: var(--color-surface);
+  cursor: pointer;
+}
+
+.auth-submit:hover:not(:disabled) {
+  border-color: var(--auth-accent-hover);
+  background: var(--auth-accent-hover);
+}
+
+.auth-submit:disabled {
+  opacity: var(--auth-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.auth-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-family-base);
+  font-size: var(--auth-text-size);
+  color: var(--auth-accent);
+  cursor: pointer;
+}
+
+.auth-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.auth-link:disabled {
+  opacity: var(--auth-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.auth-submit:focus-visible,
+.auth-link:focus-visible {
+  outline: var(--auth-focus-outline);
+  outline-offset: var(--auth-focus-offset);
+}
+
+/* Footer line ("Need a patient account? Sign up") */
+.auth-footer {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--auth-text-size);
+  color: var(--color-text);
+}
