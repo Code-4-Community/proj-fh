@@ -1,4 +1,4 @@
-import { ResourceStatus } from '../../types';
+import { Category, ResourceStatus } from '../../types';
 import { ReviewQueueResource } from '../reviewQueue/types';
 
 /**
@@ -163,6 +163,20 @@ export const STATUS_BADGE_TONE: Record<ResourceStatus, AdminHomeTone> = {
   [ResourceStatus.NEEDS_CHANGES]: 'red',
   [ResourceStatus.REJECTED]: 'neutral',
   [ResourceStatus.ARCHIVED]: 'neutral',
+};
+
+/**
+ * Text color of a category chip, named by appearance.
+ */
+export type CategoryChipTone = 'blue' | 'purple' | 'neutral';
+
+/**
+ * Chip color for each category. Other isn't in the design, so it stays neutral.
+ */
+export const CATEGORY_CHIP_TONE: Record<Category, CategoryChipTone> = {
+  [Category.FOOD_ACCESS]: 'blue',
+  [Category.HOUSING]: 'purple',
+  [Category.OTHER]: 'neutral',
 };
 
 /**
