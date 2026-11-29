@@ -6,6 +6,8 @@
   --admin-home-color-orange: #f05a2d;
   --admin-home-color-red: #c9252c;
   --admin-home-color-green: #6fa334;
+  --admin-home-color-blue: #204c73;
+  --admin-home-color-purple: #763f97;
   --admin-home-section-gap: 24px;
   --admin-home-heading-gap: 8px;
   --admin-home-card-gap: 16px;
@@ -71,6 +73,7 @@
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-none);
   color: var(--color-text);
+  margin: 0;
 }
 
 /* Heading */
@@ -269,8 +272,15 @@
 }
 
 .admin-home-category {
-  border-color: var(--color-border);
   background: var(--color-surface-subtle);
+}
+
+.admin-home-category-blue {
+  color: var(--admin-home-color-blue);
+}
+
+.admin-home-category-purple {
+  color: var(--admin-home-color-purple);
 }
 
 /* Status badges are outlined in their status's color */
