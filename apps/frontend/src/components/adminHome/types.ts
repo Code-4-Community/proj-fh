@@ -166,6 +166,23 @@ export const STATUS_BADGE_TONE: Record<ResourceStatus, AdminHomeTone> = {
 };
 
 /**
+ * Badge color for a status the frontend doesn't recognize.
+ */
+export const UNKNOWN_STATUS_BADGE_TONE: AdminHomeTone = 'neutral';
+
+/**
+ * Text shown in the status badge for each resource status. Shorter than the
+ * enum values so the badges fit, matching the design.
+ */
+export const STATUS_BADGE_LABEL: Record<ResourceStatus, string> = {
+  [ResourceStatus.PENDING_REVIEW]: 'Pending',
+  [ResourceStatus.APPROVED_PUBLISHED]: 'Published',
+  [ResourceStatus.NEEDS_CHANGES]: 'Needs Changes',
+  [ResourceStatus.REJECTED]: 'Rejected',
+  [ResourceStatus.ARCHIVED]: 'Archived',
+};
+
+/**
  * Text color of a category chip, named by appearance.
  */
 export type CategoryChipTone = 'blue' | 'purple' | 'neutral';
@@ -177,17 +194,4 @@ export const CATEGORY_CHIP_TONE: Record<Category, CategoryChipTone> = {
   [Category.FOOD_ACCESS]: 'blue',
   [Category.HOUSING]: 'purple',
   [Category.OTHER]: 'neutral',
-};
-
-/**
- * Badge color for a status the frontend doesn't recognize.
- */
-export const UNKNOWN_STATUS_BADGE_TONE: AdminHomeTone = 'neutral';
-
-export const STATUS_BADGE_LABEL: Record<ResourceStatus, string> = {
-  [ResourceStatus.PENDING_REVIEW]: 'Pending',
-  [ResourceStatus.APPROVED_PUBLISHED]: 'Published',
-  [ResourceStatus.NEEDS_CHANGES]: 'Needs Changes',
-  [ResourceStatus.REJECTED]: 'Rejected',
-  [ResourceStatus.ARCHIVED]: 'Archived',
 };

@@ -26,7 +26,10 @@ const PendingSubmissionsTable = ({
   submissions,
 }: PendingSubmissionsTableProps) => (
   <Flex direction="column" className="admin-home-panel admin-home-table-panel">
-    <Heading as="h2" className="admin-home-panel-title">
+    <Heading
+      as="h2"
+      className="admin-home-panel-title admin-home-table-panel-title"
+    >
       Pending submissions
     </Heading>
     <Table.Root unstyled className="admin-home-table">
