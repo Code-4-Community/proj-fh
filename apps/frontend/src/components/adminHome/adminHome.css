@@ -9,7 +9,7 @@
   --admin-home-color-blue: #204c73;
   --admin-home-color-purple: #763f97;
   --admin-home-color-gray: #717073;
-  --admin-home-color-empty-state: #a1a1aa;
+  --admin-home-badge-border-strength: 40%;
   --admin-home-section-gap: 24px;
   --admin-home-heading-gap: 8px;
   --admin-home-card-gap: 16px;
@@ -40,10 +40,6 @@
   --admin-home-col-category-width: 14%;
   --admin-home-col-date-width: 18%;
   --admin-home-col-status-width: 22%;
-  --admin-home-col-name-width: 50%;
-  --admin-home-col-category-width: 16%;
-  --admin-home-col-date-width: 16%;
-  --admin-home-col-status-width: 18%;
   --admin-home-empty-padding-y: 64px;
   --admin-home-empty-padding-x: 24px;
   --admin-home-empty-gap: 16px;
@@ -89,13 +85,11 @@
 }
 
 .admin-home-title {
-  margin: 0;
   font-weight: var(--font-weight-bold);
   font-size: var(--admin-home-title-font-size);
 }
 
 .admin-home-subtitle {
-  margin: 0;
   color: var(--color-text-muted);
 }
 
@@ -115,13 +109,36 @@
   background: var(--color-surface);
 }
 
+/* The card's tone colors its label and count, which inherit it */
+.admin-home-stat-card-orange {
+  color: var(--admin-home-color-orange);
+}
+
+.admin-home-stat-card-red {
+  color: var(--admin-home-color-red);
+}
+
+.admin-home-stat-card-green {
+  color: var(--admin-home-color-green);
+}
+
+.admin-home-stat-card-neutral {
+  color: var(--admin-home-color-gray);
+}
+
+/* At 0 every card is gray, whatever its tone */
+.admin-home-stat-card-zero {
+  color: var(--color-text-placeholder);
+}
+
 .admin-home-stat-label {
-  color: var(--color-text-body);
+  color: inherit;
 }
 
 .admin-home-stat-count {
   font-weight: var(--font-weight-bold);
   font-size: var(--admin-home-count-font-size);
+  color: inherit;
 }
 
 /* Shared by the link (existing route) and the button (handler) versions */
@@ -138,27 +155,6 @@
 .admin-home-stat-empty {
   font-size: var(--admin-home-small-font-size);
   color: var(--color-text-placeholder);
-}
-
-.admin-home-stat-card-orange .admin-home-stat-label,
-.admin-home-stat-card-orange .admin-home-stat-count {
-  color: var(--admin-home-color-orange);
-}
-
-.admin-home-stat-card-red .admin-home-stat-label,
-.admin-home-stat-card-red .admin-home-stat-count {
-  color: var(--admin-home-color-red);
-}
-
-.admin-home-stat-card-green .admin-home-stat-label,
-.admin-home-stat-card-green .admin-home-stat-count {
-  color: var(--admin-home-color-green);
-}
-
-/* Zero state overrides the tone: every card is gray at 0 */
-.admin-home-stat-card-zero .admin-home-stat-label,
-.admin-home-stat-card-zero .admin-home-stat-count {
-  color: var(--admin-home-color-empty-state);
 }
 
 /* Lower section: table on the left, quick actions and recently updated on the right */
@@ -188,19 +184,18 @@
   overflow: hidden;
 }
 
+.admin-home-panel-title {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--admin-home-panel-title-font-size);
+}
+
 /* The table runs edge to edge, so only the title keeps side padding */
 .admin-home-table-panel {
   padding: var(--admin-home-panel-padding) 0 0;
 }
 
-.admin-home-table-panel .admin-home-panel-title {
+.admin-home-table-panel-title {
   padding: 0 var(--admin-home-panel-padding);
-}
-
-.admin-home-panel-title {
-  margin: 0;
-  font-weight: var(--font-weight-bold);
-  font-size: var(--admin-home-panel-title-font-size);
 }
 
 /* Pending submissions table. table-layout: fixed makes it follow the column widths */
@@ -231,7 +226,6 @@
 .admin-home-table-empty {
   height: var(--admin-home-row-height);
   padding: 0 var(--admin-home-cell-padding-x);
-  border-bottom: var(--admin-home-border);
   text-align: left;
   vertical-align: middle;
 }
@@ -240,6 +234,7 @@
   font-weight: var(--font-weight-bold);
   background: var(--color-surface-subtle);
   white-space: nowrap;
+  border-bottom: var(--admin-home-border);
 }
 
 /* Long values end in "…" instead of widening their column */
@@ -250,19 +245,9 @@
   text-overflow: ellipsis;
 }
 
-/* The panel border already closes the table */
-.admin-home-table-row:last-child .admin-home-table-cell {
-  border-bottom: none;
-}
-
-/* Shown in place of rows when nothing is pending */
-.admin-home-table-empty {
-  border-bottom: none;
-  text-align: center;
-  color: var(--color-text-placeholder);
-}
-
+/* Lines go above each row, so nothing doubles up with the panel border at the bottom */
 .admin-home-table-row {
+  border-top: var(--admin-home-border);
   cursor: pointer;
 }
 
@@ -273,6 +258,12 @@
 .admin-home-table-row:focus-visible {
   outline: var(--admin-home-focus-outline);
   outline-offset: calc(-1 * var(--admin-home-focus-offset));
+}
+
+/* Shown in place of rows when nothing is pending */
+.admin-home-table-empty {
+  text-align: center;
+  color: var(--color-text-placeholder);
 }
 
 /* Category chip and status badge. Transparent border keeps every variant the same size */
@@ -287,6 +278,7 @@
   white-space: nowrap;
 }
 
+/* Category.OTHER (neutral) keeps the base chip color on purpose */
 .admin-home-category {
   background: var(--color-surface-subtle);
 }
@@ -306,22 +298,33 @@
 }
 
 .admin-home-badge-orange {
-  border-color: var(--admin-home-color-orange);
+  border-color: color-mix(
+    in srgb,
+    var(--admin-home-color-orange) var(--admin-home-badge-border-strength),
+    transparent
+  );
   color: var(--admin-home-color-orange);
 }
 
 .admin-home-badge-red {
-  border-color: var(--admin-home-color-red);
+  border-color: color-mix(
+    in srgb,
+    var(--admin-home-color-red) var(--admin-home-badge-border-strength),
+    transparent
+  );
   color: var(--admin-home-color-red);
 }
 
 .admin-home-badge-green {
-  border-color: var(--admin-home-color-green);
+  border-color: color-mix(
+    in srgb,
+    var(--admin-home-color-green) var(--admin-home-badge-border-strength),
+    transparent
+  );
   color: var(--admin-home-color-green);
 }
 
-.admin-home-stat-card-neutral .admin-home-stat-label,
-.admin-home-stat-card-neutral .admin-home-stat-count {
+.admin-home-badge-neutral {
   color: var(--admin-home-color-gray);
 }
 
@@ -392,19 +395,16 @@
 }
 
 .admin-home-empty-title {
-  margin: 0;
   font-weight: var(--font-weight-bold);
 }
 
 .admin-home-empty-body {
-  margin: 0;
   max-width: var(--admin-home-empty-text-max-width);
   line-height: normal;
   color: var(--color-text-muted);
 }
 
 .admin-home-empty-note {
-  margin: 0;
   font-size: var(--admin-home-small-font-size);
   color: var(--color-text-placeholder);
 }
