@@ -1,4 +1,4 @@
-import { SubmitResource } from '@components/submitResource/SubmitResource';
+import SubmitResource from '@components/submitResource/SubmitResource';
 import { Category } from "../../types";
 
 /**
