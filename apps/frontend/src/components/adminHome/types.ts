@@ -9,10 +9,10 @@ export type StatCardActionTarget =
   { kind: 'route'; path: string } | { kind: 'handler'; onClick: () => void };
 
 /**
- * Color of a stat card's label and count, named by appearance. Ignored when
- * the count is 0, since zero-state cards are always gray.
+ * Color used by stat cards and status badges, named by appearance. Stat cards
+ * ignore it when the count is 0, since zero-state cards are always gray.
  */
-export type StatCardTone = 'orange' | 'red' | 'green' | 'neutral';
+export type AdminHomeTone = 'orange' | 'red' | 'green' | 'neutral';
 
 /**
  * One stat card in the row under the heading.
@@ -23,7 +23,7 @@ export interface StatCardDefinition {
   /** Number shown on the card. A count of 0 shows "Nothing yet" in place of the action link. */
   count: number;
   /** Color of the label and count. */
-  tone: StatCardTone;
+  tone: AdminHomeTone;
   /** Text of the action link, such as "Review now". */
   actionLabel: string;
   /** Where the action link goes. */
@@ -152,3 +152,20 @@ export interface AdminHomeEmptyStateProps {
   /** Buttons to render under the message, in order. */
   actions: QuickAction[];
 }
+
+/**
+ * Badge color for each resource status. The Review Queue's variant map is
+ * grayscale, so Admin Home uses its own colors to match the design.
+ */
+export const STATUS_BADGE_TONE: Record<ResourceStatus, AdminHomeTone> = {
+  [ResourceStatus.PENDING_REVIEW]: 'orange',
+  [ResourceStatus.APPROVED_PUBLISHED]: 'green',
+  [ResourceStatus.NEEDS_CHANGES]: 'red',
+  [ResourceStatus.REJECTED]: 'neutral',
+  [ResourceStatus.ARCHIVED]: 'neutral',
+};
+
+/**
+ * Badge color for a status the frontend doesn't recognize.
+ */
+export const UNKNOWN_STATUS_BADGE_TONE: AdminHomeTone = 'neutral';
