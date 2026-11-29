@@ -10,6 +10,22 @@ import {
   type ReviewQueueResourceResponse,
 } from '../components/reviewQueue/types';
 
+/**
+ * Turns a resource from the API into the shape the review queue tables display.
+ * Shared by the Review Queue and My Resources, so both show resources the same way.
+ */
+const toReviewQueueResource = (
+  resource: ReviewQueueResourceResponse,
+): ReviewQueueResource => ({
+  resourceId: resource.resource_id,
+  name: `${resource.organization_name} — ${resource.program_name}`,
+  category: resource.category,
+  status: mapReviewStatus(resource.review_status),
+  submittedBy: resource.completed_by,
+  // created_at arrives as an ISO string; formatDate needs a Date
+  dateSubmitted: new Date(resource.created_at),
+});
+
 export class ApiClient {
   private axiosInstance: AxiosInstance;
 
@@ -101,20 +117,33 @@ export class ApiClient {
     }
 
     return resources
-      .map((resource) => ({
-        resourceId: resource.resource_id,
-        name: `${resource.organization_name} — ${resource.program_name}`,
-        category: resource.category,
-        status: mapReviewStatus(resource.review_status),
-        submittedBy: resource.completed_by,
-        // created_at arrives as an ISO string; formatDate needs a Date
-        dateSubmitted: new Date(resource.created_at),
-      }))
+      .map(toReviewQueueResource)
       .filter(
         ({ status }) =>
           status === null || !REVIEW_QUEUE_HIDDEN_STATUSES.includes(status),
       )
       .sort((a, b) => a.resourceId - b.resourceId);
+  }
+
+  /**
+   * Retrieves the resources the signed-in user has submitted, newest first, in the
+   * review queue's display shape.
+   *
+   * @param includeRejectedAndArchived whether to include rejected and archived resources,
+   * which the backend leaves out by default
+   * @returns the user's resources, or an empty array if they haven't submitted any
+   */
+  public async getMyResources(
+    includeRejectedAndArchived = false,
+  ): Promise<ReviewQueueResource[]> {
+    const query = includeRejectedAndArchived
+      ? '?include_rejected_and_archived=true'
+      : '';
+    const resources = (await this.get(
+      `/api/resources/mine${query}`,
+    )) as ReviewQueueResourceResponse[];
+
+    return resources.map(toReviewQueueResource);
   }
 
   private async get(path: string): Promise<unknown> {
