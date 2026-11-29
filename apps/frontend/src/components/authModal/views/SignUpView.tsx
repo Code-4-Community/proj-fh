@@ -17,22 +17,18 @@ import {
 
 interface SignUpViewProps extends AuthViewNavigation {
   /**
-   * Creates the patient account from the validated values. There is no sign up endpoint yet, so the
-   * modal passes nothing and the view tells the user sign up is not available. May reject; the error is shown.
+   * Starts the patient sign up with the validated values (the modal sends the name and email to the
+   * backend and keeps the password for Cognito). May reject; the error is shown.
    */
-  onSignUp?: (values: SignUpValues) => Promise<void>;
+  onSignUp: (values: SignUpValues) => Promise<void>;
 }
-
-/** Shown when the form is valid but no `onSignUp` handler is connected. */
-export const SIGN_UP_UNAVAILABLE_MESSAGE =
-  'Patient sign up is not available yet. Please ask your Fenway Health worker for help.';
 
 /**
  * Sign Up view: first name, last name, email, password and confirmation for a new patient account.
- * Validates everything on the client and hands the values to `onSignUp`. Nothing is sent anywhere
- * until the backend sign up flow exists.
+ * Validates everything on the client and hands the values to `onSignUp`, which moves on to the
+ * Verify Email view.
  *
- * @param props - The navigation callback and the optional sign up handler.
+ * @param props - The navigation callback and the sign up handler.
  * @returns The sign up form.
  */
 const SignUpView = ({ onNavigate, onSignUp }: SignUpViewProps) => {
@@ -68,11 +64,6 @@ const SignUpView = ({ onNavigate, onSignUp }: SignUpViewProps) => {
     };
     setErrors(nextErrors);
     if (hasErrors(nextErrors)) return;
-
-    if (!onSignUp) {
-      setFormError(SIGN_UP_UNAVAILABLE_MESSAGE);
-      return;
-    }
 
     setBusy(true);
     try {

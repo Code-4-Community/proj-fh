@@ -5,7 +5,7 @@ import LoadingScreen from '@components/LoadingScreen';
 import AnonymousLayout from '@containers/shared/AnonymousLayout';
 import { getSignedInEmail } from '../../auth/cognito';
 import { getIdentityAfterSignIn } from '../../auth/backendIdentity';
-import { Status } from '../../types';
+import { navigateHome } from '../../auth/homePath';
 
 const Root = () => {
   const navigate = useNavigate();
@@ -24,18 +24,7 @@ const Root = () => {
           return;
         }
         const identity = await getIdentityAfterSignIn();
-        if (identity.status === Status.COMMUNITY_STAFF) {
-          navigate('/my-resources', { replace: true });
-          return;
-        }
-        if (identity.status === Status.ADMIN) {
-          navigate('/home', { replace: true });
-          return;
-        }
-        navigate('/success', {
-          replace: true,
-          state: { email: identity.email },
-        });
+        navigateHome(navigate, identity);
       })
       .catch(() => setCheckingSession(false));
   }, [navigate]);
