@@ -58,6 +58,8 @@
 .admin-home-panel-title,
 .admin-home-table-column-header,
 .admin-home-table-cell,
+.admin-home-table-empty,
+.admin-home-category,
 .admin-home-category,
 .admin-home-badge,
 .admin-home-button,
@@ -220,7 +222,8 @@
 }
 
 .admin-home-table-column-header,
-.admin-home-table-cell {
+.admin-home-table-cell,
+.admin-home-table-empty {
   height: var(--admin-home-row-height);
   padding: 0 var(--admin-home-cell-padding-x);
   border-bottom: var(--admin-home-border);
@@ -244,6 +247,13 @@
 /* The panel border already closes the table */
 .admin-home-table-row:last-child .admin-home-table-cell {
   border-bottom: none;
+}
+
+/* Shown in place of rows when nothing is pending */
+.admin-home-table-empty {
+  border-bottom: none;
+  text-align: center;
+  color: var(--color-text-placeholder);
 }
 
 .admin-home-table-row {
