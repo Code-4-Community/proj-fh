@@ -24,8 +24,8 @@ const SingleSelectField = ({ field, value, error, onChange }: FieldComponentProp
                 className="submit-resource-radio-option"
             >
               <RadioGroup.ItemHiddenInput />
-              <RadioGroup.ItemIndicator />
-              <RadioGroup.ItemText>{option.label}</RadioGroup.ItemText>
+              <RadioGroup.ItemIndicator className="submit-resource-radio-indicator"/>
+              <RadioGroup.ItemText className="submit-resource-option-label">{option.label}</RadioGroup.ItemText>
             </RadioGroup.Item>
           ))}
         </RadioGroup.Root> 

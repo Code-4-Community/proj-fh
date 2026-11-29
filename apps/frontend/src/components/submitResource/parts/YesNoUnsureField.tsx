@@ -17,10 +17,13 @@ const ANSWERS: { value: YesNoUnsureAnswer; label: string }[] = [
  * @returns The rendered Yes/No/Unsure grid.
  */
 const YesNoUnsureField = ({ field, value, error, onChange }: FieldComponentProps<Partial<Record<string, YesNoUnsureAnswer>>>) => (
-    <FieldWrapper field={field} error={error} isGroup>
+    <FieldWrapper field={field} error={error} isGroup hideLabel>
         <Flex direction="column" className="submit-resource-grid">
             <Flex className="submit-resource-grid-row" aria-hidden="true">
-              <span className="submit-resource-grid-question"/>
+              <span className="submit-resource-grid-title">
+                {field.label}
+                {field.required && <span className="submit-resource-required">*</span>}
+                </span>
                  {ANSWERS.map((answer) => (
                     <span key={answer.value} className="submit-resource-grid-heading">
                         {answer.label}
@@ -48,7 +51,7 @@ const YesNoUnsureField = ({ field, value, error, onChange }: FieldComponentProps
                         className="submit-resource-grid-cell"
                       >
                         <RadioGroup.ItemHiddenInput />
-                        <RadioGroup.ItemIndicator />
+                        <RadioGroup.ItemIndicator className="submit-resource-grid-indicator" />
                         {/* Visible only to screen readers; sighted users read the column heading. */}
                         <RadioGroup.ItemText className="submit-resource-visually-hidden">
                           {answer.label}

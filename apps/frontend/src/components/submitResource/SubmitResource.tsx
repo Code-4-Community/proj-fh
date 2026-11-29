@@ -151,14 +151,14 @@ const SECTIONS: FormSection[] = [
         // TODO: Replace with variable in the future
         {
           key: 'first_name',
-          label: 'First name ',
+          label: 'First name',
           inputType: 'shortText',
           placeholder: '[value]',
         },
         // TODO: Replace with variable in the future
         {
           key: 'last_name',
-          label: 'Last name ',
+          label: 'Last name',
           inputType: 'shortText',
           placeholder: '[value]',
         },

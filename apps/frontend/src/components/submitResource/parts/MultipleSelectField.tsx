@@ -23,8 +23,8 @@ const MultipleSelectField = ({ field, value, error, onChange }: FieldComponentPr
                   className="submit-resource-checkbox-option"
               >
                 <Checkbox.HiddenInput />
-                <Checkbox.Control />
-                <Checkbox.Label>{option.label}</Checkbox.Label>
+                <Checkbox.Control className="submit-resource-checkbox-control"/>
+                <Checkbox.Label className="submit-resource-option-label">{option.label}</Checkbox.Label>
               </Checkbox.Root>
             ))}
           </Flex>

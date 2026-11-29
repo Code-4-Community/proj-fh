@@ -14,6 +14,11 @@ interface FieldWrapperProps {
    * grids) have no single input to point at, so their label is rendered as a legend instead.
    */
   isGroup?: boolean;
+  /**
+   * Hides the label visually but keeps it for screen readers. Used when a field shows its
+   * label somewhere else itself, like the YesNoUnsure grid's header row.
+   */
+  hideLabel?: boolean;
 }
 
 /**
@@ -28,6 +33,7 @@ const FieldWrapper = ({
   error,
   children,
   isGroup = false,
+  hideLabel = false,
 }: FieldWrapperProps) => {
   const label = (
     <>
@@ -50,7 +56,10 @@ const FieldWrapper = ({
       className="submit-resource-field"
     >
       {isGroup ? (
-        <legend className="submit-resource-label">{label}</legend>
+        <legend className={hideLabel
+      ? 'submit-resource-label submit-resource-visually-hidden'
+      : 'submit-resource-label'
+  }>{label}</legend>
       ) : (
         <label htmlFor={field.key} className="submit-resource-label">
           {label}

@@ -13,6 +13,7 @@ const DropDownSelectField = ({ field, value, error, onChange }: FieldComponentPr
     <FieldWrapper field={field} error={error}>
         <NativeSelect.Root className="submit-resource-select">
           <NativeSelect.Field
+            className="submit-resource-select-field"
             id={field.key}
             name={field.key}
             value={value}
@@ -25,7 +26,7 @@ const DropDownSelectField = ({ field, value, error, onChange }: FieldComponentPr
                   {option.label}
                 </option>
             ))}
-          </NativeSelect.Field>
+          </NativeSelect.Field >
           <NativeSelect.Indicator />
         </NativeSelect.Root>
     </FieldWrapper>
