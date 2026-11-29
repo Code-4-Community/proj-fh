@@ -1,15 +1,25 @@
 /**
- * The five screens of the authentication modal.
+ * The six screens of the authentication modal.
  * - `login`: email and password sign in.
  * - `newPassword`: first-login challenge where a temporary password must be replaced.
  * - `forgotRequest`: forgot password, step 1 (ask for a verification code).
  * - `forgotConfirm`: forgot password, step 2 (enter the code and a new password).
- * - `signUp`: patient account creation.
+ * - `signUp`: patient account creation, step 1 (name, email and the chosen password).
+ * - `signUpVerify`: patient account creation, step 2 (the emailed temporary password, which verifies the email).
+ *   It needs the values from `signUp`, so it can only be reached from there.
  */
 export type AuthView =
-  'login' | 'newPassword' | 'forgotRequest' | 'forgotConfirm' | 'signUp';
+  | 'login'
+  | 'newPassword'
+  | 'forgotRequest'
+  | 'forgotConfirm'
+  | 'signUp'
+  | 'signUpVerify';
 
-/** What the sign up form collects once every field passes validation. */
+/**
+ * What the sign up form collects once every field passes validation.
+ * Only the name and email are sent to the backend; the password is only ever given to Cognito.
+ */
 export interface SignUpValues {
   firstName: string;
   lastName: string;

@@ -27,6 +27,10 @@ import AnonymousLayout from '@containers/shared/AnonymousLayout';
 import PublicResources from '@containers/public/PublicResources';
 import EditResource from '@containers/EditResource';
 import ForgotPassword from '@containers/auth/forgotPassword';
+import PatientSignUp from '@containers/auth/PatientSignUp';
+//TODO: Remove Stubbed Patient Landing
+import PatientLanding from '@containers/patient/PatientLanding';
+import { PATIENT_HOME_PATH } from './auth/homePath';
 
 /**
  * The main application component that sets up the router and provides it to the React application.
@@ -39,6 +43,8 @@ import ForgotPassword from '@containers/auth/forgotPassword';
  * Success route: Temporary route that displays a success page, right now configured specifically for success in signing in.
  * Modal demo route: Unlinked page for trying the six Modal configurations
  * Edit resource route: The Edit Resource page for a given resource. Data is hardcoded for now, so any resourceId shows the same page.
+ * Sign up route: Public "Sign Up As a Patient" page, linked from the login page.
+ * Patient home route: Stubbed landing page for signed-in patients until the real patient pages exist.
  */
 const router = createBrowserRouter([
   {
@@ -105,6 +111,18 @@ const router = createBrowserRouter([
       },
     ],
     errorElement: <NotFound />,
+  },
+  {
+    element: <RequireStatus allowed={[Status.PATIENT]} />,
+    children: [
+      //TODO: Remove Stubbed Patient Landing
+      { path: PATIENT_HOME_PATH, element: <PatientLanding /> },
+    ],
+    errorElement: <NotFound />,
+  },
+  {
+    path: '/sign-up',
+    element: <PatientSignUp />,
   },
   {
     path: '/forgot-password',

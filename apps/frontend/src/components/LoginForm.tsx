@@ -7,7 +7,7 @@ import {
 } from '../auth/cognito';
 import { getIdentityAfterSignIn } from '../auth/backendIdentity';
 import { useAuth } from '../auth/AuthProvider';
-import { Status } from '../types';
+import { navigateHome } from '../auth/homePath';
 
 /**
  * Temporary login form component without any fancy styling.
@@ -44,18 +44,7 @@ const LoginForm = () => {
     const identity = await getIdentityAfterSignIn();
     // Reload the auth context so the route guards see the newly signed-in user
     await refresh();
-    if (identity.status === Status.COMMUNITY_STAFF) {
-      navigate('/my-resources', { replace: true });
-      return;
-    }
-    if (identity.status === Status.ADMIN) {
-      navigate('/home', { replace: true });
-      return;
-    }
-    navigate('/success', {
-      replace: true,
-      state: { email: identity.email },
-    });
+    navigateHome(navigate, identity);
   };
 
   /**
@@ -175,6 +164,9 @@ const LoginForm = () => {
       </form>
       <p>
         <Link to="/forgot-password">Forgot password?</Link>
+      </p>
+      <p>
+        <Link to="/sign-up">Sign Up As a Patient</Link>
       </p>
     </main>
   );

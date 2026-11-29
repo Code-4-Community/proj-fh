@@ -26,7 +26,7 @@ export function awsErrorInfo(err: unknown) {
 }
 
 /**
- * Thin wrapper around the Cognito admin APIs used to invite users.
+ * Thin wrapper around the Cognito admin APIs used to invite staff and sign up patients.
  * The backend never sends, generates, or receives a password through this class.
  */
 @Injectable()
@@ -47,14 +47,29 @@ export class CognitoAdminService {
    * @throws any Cognito error other than UserNotFoundException.
    */
   async userExists(email: string): Promise<boolean> {
+    return (await this.getUserStatus(email)) !== null;
+  }
+
+  /**
+   * Looks up the Cognito account status for this email (for example
+   * `FORCE_CHANGE_PASSWORD` for an account whose temporary password was never
+   * replaced, or `CONFIRMED` for an active account).
+   *
+   * @param email The email (Cognito username) to look up.
+   * @returns the account status, or `null` if the pool has no such user.
+   * @throws any Cognito error other than UserNotFoundException.
+   */
+  async getUserStatus(email: string): Promise<string | null> {
     try {
-      await this.client.send(
+      const result = await this.client.send(
         new AdminGetUserCommand({ UserPoolId: this.userPoolId, Username: email }),
       );
-      return true;
+      // AdminGetUser always returns a status for an existing user; fall back to
+      // UNKNOWN so an odd response still counts as "exists".
+      return result.UserStatus ?? 'UNKNOWN';
     } catch (err) {
       if (awsErrorInfo(err).errorName === 'UserNotFoundException') {
-        return false;
+        return null;
       }
       throw err;
     }
@@ -84,7 +99,28 @@ export class CognitoAdminService {
     return result.User;
   }
 
-  /** Deletes a user from the pool. Used only to roll back a failed invite. */
+  /**
+   * Has Cognito email a fresh temporary password to a user whose account is
+   * still in `FORCE_CHANGE_PASSWORD`. Cognito generates the password; the
+   * backend never sees it. Used when a patient who never finished sign up
+   * tries to sign up again.
+   *
+   * @param email The email (Cognito username) of the existing account.
+   * @throws any Cognito error, e.g. UnsupportedUserStateException if the user
+   * already set a password.
+   */
+  async resendInvitation(email: string): Promise<void> {
+    await this.client.send(
+      new AdminCreateUserCommand({
+        UserPoolId: this.userPoolId,
+        Username: email,
+        MessageAction: 'RESEND',
+        DesiredDeliveryMediums: ['EMAIL'],
+      }),
+    );
+  }
+
+  /** Deletes a user from the pool. Used only to roll back a failed invite or patient sign up. */
   async deleteUser(username: string): Promise<void> {
     await this.client.send(
       new AdminDeleteUserCommand({ UserPoolId: this.userPoolId, Username: username }),
