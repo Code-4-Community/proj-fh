@@ -30,6 +30,7 @@ const { ApiClient } = require('./apiClient') as typeof import('./apiClient');
 const RESOURCES_URL = '/api/resources/findByIds';
 const TAGS_URL = '/api/tags/findByIds';
 const FIND_URL = '/api/resources/find';
+const MINE_URL = '/api/resources/mine';
 const scoreUrl = (id: number) => `/api/score/findOneById/${id}`;
 
 describe('ApiClient', () => {
@@ -282,25 +283,25 @@ describe('ApiClient', () => {
     });
   });
 
+  /** A backend resource with only the fields the queue reads; override any field per test. */
+  const backendResource = (overrides: Record<string, unknown> = {}) => ({
+    resource_id: 1,
+    organization_name: 'Greater Boston Food Bank',
+    program_name: 'Weekly Pantry',
+    category: 'food_access',
+    review_status: 'pending_review',
+    completed_by: 'Jane Doe',
+    created_at: '2026-11-01T14:30:00.000Z',
+    ...overrides,
+  });
+
+  /** An error shaped like the one axios throws for an HTTP error status. */
+  const axiosError = (status: number) => ({
+    isAxiosError: true,
+    response: { status },
+  });
+
   describe('getReviewQueueResources', () => {
-    /** A backend resource with only the fields the queue reads; override any field per test. */
-    const backendResource = (overrides: Record<string, unknown> = {}) => ({
-      resource_id: 1,
-      organization_name: 'Greater Boston Food Bank',
-      program_name: 'Weekly Pantry',
-      category: 'food_access',
-      review_status: 'pending_review',
-      completed_by: 'Jane Doe',
-      created_at: '2026-11-01T14:30:00.000Z',
-      ...overrides,
-    });
-
-    /** An error shaped like the one axios throws for an HTTP error status. */
-    const axiosError = (status: number) => ({
-      isAxiosError: true,
-      response: { status },
-    });
-
     let client: InstanceType<typeof ApiClient>;
 
     beforeEach(() => {
@@ -372,7 +373,10 @@ describe('ApiClient', () => {
       it('leaves out Rejected and Archived resources', async () => {
         mockPost.mockResolvedValue({
           data: [
-            backendResource({ resource_id: 1, review_status: 'pending_review' }),
+            backendResource({
+              resource_id: 1,
+              review_status: 'pending_review',
+            }),
             backendResource({ resource_id: 2, review_status: 'rejected' }),
             backendResource({ resource_id: 3, review_status: 'archived' }),
             backendResource({ resource_id: 4, review_status: 'needs_changes' }),
@@ -395,7 +399,9 @@ describe('ApiClient', () => {
 
         const result = await client.getReviewQueueResources();
 
-        expect(result.map((resource) => resource.resourceId)).toEqual([1, 2, 3]);
+        expect(result.map((resource) => resource.resourceId)).toEqual([
+          1, 2, 3,
+        ]);
       });
     });
 
@@ -435,6 +441,104 @@ describe('ApiClient', () => {
         await expect(client.getReviewQueueResources()).rejects.toThrow(
           'Network error',
         );
+      });
+    });
+  });
+
+  describe('getMyResources', () => {
+    let client: InstanceType<typeof ApiClient>;
+
+    beforeEach(() => {
+      client = new ApiClient();
+    });
+
+    describe('tests a successful method call', () => {
+      it("requests the signed-in user's resources without rejected and archived ones by default", async () => {
+        mockGet.mockResolvedValue({ data: [] });
+
+        await client.getMyResources();
+
+        expect(mockGet).toHaveBeenCalledWith(MINE_URL);
+      });
+
+      it('asks for rejected and archived resources when told to include them', async () => {
+        mockGet.mockResolvedValue({ data: [] });
+
+        await client.getMyResources(true);
+
+        expect(mockGet).toHaveBeenCalledWith(
+          `${MINE_URL}?include_rejected_and_archived=true`,
+        );
+      });
+
+      it("maps a resource to the queue's display shape", async () => {
+        mockGet.mockResolvedValue({ data: [backendResource()] });
+
+        const result = await client.getMyResources();
+
+        expect(result).toEqual([
+          {
+            resourceId: 1,
+            name: 'Greater Boston Food Bank — Weekly Pantry',
+            category: Category.FOOD_ACCESS,
+            submittedBy: 'Jane Doe',
+            dateSubmitted: new Date('2026-11-01T14:30:00.000Z'),
+            status: ResourceStatus.PENDING_REVIEW,
+          },
+        ]);
+      });
+
+      it('keeps the order the backend returns, newest first', async () => {
+        mockGet.mockResolvedValue({
+          data: [
+            backendResource({ resource_id: 3 }),
+            backendResource({ resource_id: 1 }),
+            backendResource({ resource_id: 2 }),
+          ],
+        });
+
+        const result = await client.getMyResources();
+
+        expect(result.map((resource) => resource.resourceId)).toEqual([
+          3, 1, 2,
+        ]);
+      });
+
+      it('keeps a resource with an unrecognized status and gives it a null status', async () => {
+        mockGet.mockResolvedValue({
+          data: [backendResource({ review_status: 'in_review' })],
+        });
+
+        const result = await client.getMyResources();
+
+        expect(result).toHaveLength(1);
+        expect(result[0].status).toBeNull();
+      });
+    });
+
+    describe('tests method when user has no resources', () => {
+      it('returns an empty list when the backend returns one', async () => {
+        mockGet.mockResolvedValue({ data: [] });
+
+        await expect(client.getMyResources()).resolves.toEqual([]);
+      });
+    });
+
+    describe('tests method when request fails', () => {
+      it.each([403, 404, 500])(
+        'rethrows an HTTP %s error instead of returning an empty list',
+        async (status) => {
+          const error = axiosError(status);
+          mockGet.mockRejectedValue(error);
+
+          await expect(client.getMyResources()).rejects.toBe(error);
+        },
+      );
+
+      it('rethrows a network error', async () => {
+        mockGet.mockRejectedValue(new Error('Network error'));
+
+        await expect(client.getMyResources()).rejects.toThrow('Network error');
       });
     });
   });
