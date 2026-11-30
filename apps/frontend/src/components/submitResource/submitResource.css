@@ -1,0 +1,380 @@
+/* Design values only. Layout (flex, direction) comes from the Chakra components.
+   Values only this page uses are defined here; shared ones come from styles.css. */
+.submit-resource {
+  /* Page layout */
+  --submit-resource-column-gap: 64px;
+  --submit-resource-sidebar-width: 160px;
+  --submit-resource-sidebar-gap: 40px;
+  --submit-resource-main-gap: 32px;
+  --submit-resource-toc-gap: 24px;
+
+  /* Form spacing */
+  --submit-resource-section-gap: 48px;
+  --submit-resource-row-gap: 20px;
+  --submit-resource-field-gap: 6px;
+  --submit-resource-actions-gap: 40px;
+
+  /* Font sizes */
+  --submit-resource-title-size: 18px;
+  --submit-resource-section-title-size: 14px;
+  --submit-resource-label-size: 13px;
+  --submit-resource-input-size: 13px;
+  --submit-resource-small-size: 13px;
+
+  /* Inputs and options */
+  --submit-resource-input-height: 32px;
+  --submit-resource-radius: 4px;
+  --submit-resource-option-padding: 6px 10px;
+  --submit-resource-radio-option-width: 65%;
+  --submit-resource-dropzone-height: 150px;
+  --submit-resource-button-height: 36px;
+  --submit-resource-button-padding: 0 20px;
+
+  /* Checkboxes and radios */
+  --submit-resource-control-size: 14px;
+  --submit-resource-control-radius: 3px;
+  --submit-resource-radio-checked-border: 4px;
+
+  /* Yes/No/Unsure grid */
+  --submit-resource-grid-column-width: 100px;
+  --submit-resource-grid-row-gap: 16px;
+  --submit-resource-grid-indicator-size: 20px;
+  --submit-resource-grid-checked-border: 6px;
+
+  /* Icons */
+  --submit-resource-icon-size: 16px;
+  --submit-resource-upload-icon-size: 20px;
+  --submit-resource-icon-gap: 6px;
+
+  align-items: flex-start;
+  gap: var(--submit-resource-column-gap);
+  padding: var(--page-padding-y) var(--page-padding-x);
+  font-family: var(--font-family-base);
+  color: var(--color-text);
+}
+
+.submit-resource *,
+.submit-resource *::before,
+.submit-resource *::after {
+  box-sizing: border-box;
+}
+
+/* Sidebar: back link and table of contents */
+
+.submit-resource-sidebar {
+  flex: 0 0 var(--submit-resource-sidebar-width);
+  gap: var(--submit-resource-sidebar-gap);
+}
+
+.submit-resource-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--submit-resource-icon-gap);
+  font-size: var(--submit-resource-small-size);
+  color: var(--color-text-muted);
+  text-decoration: underline;
+}
+
+.submit-resource-back-icon {
+  width: var(--submit-resource-icon-size);
+  height: var(--submit-resource-icon-size);
+}
+
+.submit-resource-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--submit-resource-toc-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.submit-resource-toc-item {
+  font-size: var(--submit-resource-small-size);
+  color: var(--color-text-muted);
+}
+
+/* Main column: title, sections and buttons */
+
+.submit-resource-main {
+  flex: 1;
+  gap: var(--submit-resource-main-gap);
+}
+
+.submit-resource-title {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--submit-resource-title-size);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+}
+
+.submit-resource-form,
+.submit-resource-sections {
+  gap: var(--submit-resource-section-gap);
+}
+
+.submit-resource-section {
+  gap: var(--submit-resource-row-gap);
+}
+
+.submit-resource-section-title {
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--submit-resource-section-title-size);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+.submit-resource-row {
+  gap: var(--submit-resource-row-gap);
+}
+
+/* Each field in a row takes an equal share, so two fields sit side by side at half width */
+.submit-resource-row > * {
+  flex: 1 1 0;
+}
+
+.submit-resource-actions {
+  gap: var(--submit-resource-actions-gap);
+}
+
+/* Field frame: label, helper text, input and error */
+
+/* Resets the browser's default box around fieldsets */
+.submit-resource-field {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+  gap: var(--submit-resource-field-gap);
+}
+
+/* Margin rather than gap, since a fieldset's legend doesn't follow the fieldset's gap */
+.submit-resource-label {
+  margin-bottom: var(--submit-resource-field-gap);
+  padding: 0;
+  font-size: var(--submit-resource-label-size);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.submit-resource-required {
+  color: var(--color-danger);
+}
+
+.submit-resource-helper,
+.submit-resource-error {
+  margin: 0;
+  font-size: var(--submit-resource-small-size);
+}
+
+.submit-resource-helper {
+  color: var(--color-text-muted);
+}
+
+.submit-resource-error {
+  color: var(--color-danger);
+}
+
+/* Text inputs and dropdowns */
+
+.submit-resource-input,
+.submit-resource-textarea,
+.submit-resource-select-field {
+  width: 100%;
+  font-family: inherit;
+  font-size: var(--submit-resource-input-size);
+  border: 1px solid var(--color-border);
+  border-radius: var(--submit-resource-radius);
+}
+
+.submit-resource-input,
+.submit-resource-select-field {
+  height: var(--submit-resource-input-height);
+}
+
+.submit-resource-textarea {
+  resize: vertical;
+}
+
+/* Radio and checkbox options: each in its own small bordered box */
+
+.submit-resource-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--submit-resource-field-gap);
+}
+
+.submit-resource-checkbox-group {
+  gap: var(--submit-resource-field-gap);
+}
+
+.submit-resource-radio-option,
+.submit-resource-checkbox-option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--submit-resource-field-gap);
+  padding: var(--submit-resource-option-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--submit-resource-radius);
+}
+
+.submit-resource-radio-option {
+  width: var(--submit-resource-radio-option-width);
+}
+
+.submit-resource-option-label {
+  font-size: var(--submit-resource-input-size);
+  font-weight: var(--font-weight-regular);
+}
+
+.submit-resource-checkbox-control,
+.submit-resource-radio-indicator {
+  flex-shrink: 0;
+  width: var(--submit-resource-control-size);
+  height: var(--submit-resource-control-size);
+  border: 1px solid var(--color-border);
+}
+
+.submit-resource-checkbox-control {
+  border-radius: var(--submit-resource-control-radius);
+}
+
+.submit-resource-radio-indicator {
+  border-radius: var(--radius-round);
+}
+
+/* Chakra marks checked controls with data-state="checked" */
+.submit-resource-checkbox-control[data-state='checked'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.submit-resource-radio-indicator[data-state='checked'] {
+  border: var(--submit-resource-radio-checked-border) solid var(--color-accent);
+}
+
+/* Yes/No/Unsure grid: question column, then one fixed-width column per answer */
+
+.submit-resource-grid {
+  gap: var(--submit-resource-grid-row-gap);
+}
+
+/* Header row: aligned by text baseline so the question lines up with the column headings */
+.submit-resource-grid-header {
+  display: flex;
+  align-items: baseline;
+}
+
+.submit-resource-grid-row {
+  display: flex;
+  align-items: center;
+}
+
+/* The grid's question, shown in its header row on the same line as Yes/No/Unsure */
+.submit-resource-grid-title {
+  flex: 1;
+  font-size: var(--submit-resource-label-size);
+  font-weight: var(--font-weight-bold);
+}
+
+.submit-resource-grid-question {
+  flex: 1;
+  font-size: var(--submit-resource-input-size);
+  font-weight: var(--font-weight-regular);
+}
+
+.submit-resource-grid-heading,
+.submit-resource-grid-cell {
+  display: flex;
+  justify-content: center;
+  width: var(--submit-resource-grid-column-width);
+}
+
+.submit-resource-grid-heading {
+  font-size: var(--submit-resource-label-size);
+  font-weight: var(--font-weight-regular);
+}
+
+.submit-resource-grid-indicator {
+  flex-shrink: 0;
+  width: var(--submit-resource-grid-indicator-size);
+  height: var(--submit-resource-grid-indicator-size);
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-round);
+}
+
+.submit-resource-grid-indicator[data-state='checked'] {
+  border: var(--submit-resource-grid-checked-border) solid var(--color-accent);
+}
+
+/* Image upload */
+
+.submit-resource-dropzone {
+  width: 100%;
+  min-height: var(--submit-resource-dropzone-height);
+  gap: var(--submit-resource-field-gap);
+  border: 2px dashed var(--color-border);
+  border-radius: var(--submit-resource-radius);
+  text-align: center;
+  cursor: pointer;
+}
+
+/* Shown while a file is dragged over the drop zone */
+.submit-resource-dropzone-active {
+  background: var(--color-surface-subtle);
+}
+
+.submit-resource-upload-icon {
+  width: var(--submit-resource-upload-icon-size);
+  height: var(--submit-resource-upload-icon-size);
+}
+
+.submit-resource-dropzone-text,
+.submit-resource-dropzone-hint {
+  font-size: var(--submit-resource-small-size);
+}
+
+.submit-resource-file {
+  gap: var(--submit-resource-field-gap);
+}
+
+.submit-resource-file-name {
+  font-size: var(--submit-resource-small-size);
+}
+
+.submit-resource-cancel,
+.submit-resource-submit {
+  height: var(--submit-resource-button-height);
+  padding: var(--submit-resource-button-padding);
+  font-family: inherit;
+  font-size: var(--submit-resource-input-size);
+  border-radius: var(--submit-resource-radius);
+}
+
+.submit-resource-cancel {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.submit-resource-submit {
+  border: 1px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+/* Hidden on screen but still read by screen readers, e.g. the hidden file input and the grid's answer labels */
+.submit-resource-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
