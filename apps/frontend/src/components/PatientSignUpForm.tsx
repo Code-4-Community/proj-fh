@@ -5,7 +5,7 @@ import { getIdentityAfterSignIn } from '../auth/backendIdentity';
 import { useAuth } from '../auth/AuthProvider';
 import { navigateHome } from '../auth/homePath';
 import {
-  PASSWORD_REQUIREMENTS_MESSAGE,
+  PASSWORD_RULES,
   getPasswordPolicyViolations,
 } from '../auth/passwordReset';
 import {
@@ -15,6 +15,24 @@ import {
 
 /** Deliberately loose: something@something.tld. The backend and Cognito validate it properly. */
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/**
+ * Helper text listing every password rule. Uses the same rules as the reset password flow
+ * (PASSWORD_RULES in auth/passwordReset.ts), which mirror the Cognito pool's policy.
+ */
+export const PASSWORD_RULES_HINT = `Password requirements: ${PASSWORD_RULES.map(
+  (rule) => rule.description,
+).join(', ')}.`;
+
+/**
+ * Describes only the rules a password breaks, so the error says what to fix instead of repeating
+ * the full requirements shown under the field.
+ *
+ * @param violations Descriptions of the failed rules, from getPasswordPolicyViolations.
+ * @returns e.g. "Your password needs: one uppercase letter, one symbol."
+ */
+export const describePasswordViolations = (violations: string[]): string =>
+  `Your password needs: ${violations.join(', ')}.`;
 
 /**
  * Checks the sign up details on the client before anything is sent.
@@ -38,8 +56,11 @@ export const getSignUpDetailsErrors = (details: {
   }
   if (details.password === '') {
     errors.push('Enter a password.');
-  } else if (getPasswordPolicyViolations(details.password).length > 0) {
-    errors.push(PASSWORD_REQUIREMENTS_MESSAGE);
+  } else {
+    const violations = getPasswordPolicyViolations(details.password);
+    if (violations.length > 0) {
+      errors.push(describePasswordViolations(violations));
+    }
   }
   if (details.password !== details.confirmPassword) {
     errors.push('The passwords do not match.');
@@ -180,9 +201,14 @@ const PatientSignUpForm = () => {
   const errorList =
     errors.length > 0 ? (
       <div role="alert">
-        {errors.map((message) => (
-          <p key={message}>{message}</p>
-        ))}
+        <p>
+          <strong>Please fix the following:</strong>
+        </p>
+        <ul>
+          {errors.map((message) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
       </div>
     ) : null;
 
@@ -270,7 +296,7 @@ const PatientSignUpForm = () => {
           value={confirmPassword}
           onChange={(event) => setConfirmPassword(event.target.value)}
         />
-        <p>{PASSWORD_REQUIREMENTS_MESSAGE}</p>
+        <p>{PASSWORD_RULES_HINT}</p>
         {errorList}
         <button type="submit" disabled={busy || !isAmplifyConfigured()}>
           {busy ? 'Signing up...' : 'Sign up'}
