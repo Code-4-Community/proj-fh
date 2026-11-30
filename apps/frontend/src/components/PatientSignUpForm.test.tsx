@@ -5,7 +5,6 @@ import {
   verifyEmailAndSetPassword,
 } from '../auth/patientSignUp';
 import { getIdentityAfterSignIn } from '../auth/backendIdentity';
-import { PASSWORD_REQUIREMENTS_MESSAGE } from '../auth/passwordReset';
 import { Status } from '../types';
 
 /**
@@ -113,18 +112,42 @@ describe('PatientSignUpForm', () => {
     );
 
     it.each([
-      ['too short', 'Pa1!'],
-      ['no lowercase', 'PASSW0RD!'],
-      ['no uppercase', 'passw0rd!'],
-      ['no number', 'Password!'],
-      ['no symbol', 'Passw0rdd'],
-    ])('enforces the reset-password rules (%s)', (_rule, password) => {
+      ['too short', 'Pa1!', 'at least 8 characters'],
+      ['no lowercase', 'PASSW0RD!', 'one lowercase letter'],
+      ['no uppercase', 'passw0rd!', 'one uppercase letter'],
+      ['no number', 'Password!', 'one number'],
+      ['no symbol', 'Passw0rdd', 'one symbol'],
+    ])(
+      'enforces the reset-password rules (%s) and names only the broken rule',
+      (_rule, password, broken) => {
+        renderForm();
+        fillDetails({ password, confirm: password });
+        click('Sign up');
+
+        expect(alertText()).toContain(`Your password needs: ${broken}.`);
+        expect(mockStart).not.toHaveBeenCalled();
+      },
+    );
+
+    it('names every broken rule at once', () => {
       renderForm();
-      fillDetails({ password, confirm: password });
+      fillDetails({ password: '    ', confirm: '    ' });
       click('Sign up');
 
-      expect(alertText()).toContain(PASSWORD_REQUIREMENTS_MESSAGE);
-      expect(mockStart).not.toHaveBeenCalled();
+      expect(alertText()).toContain(
+        'Your password needs: at least 8 characters, one lowercase letter, one uppercase letter, one number.',
+      );
+    });
+
+    it('shows the full requirements as helper text, separate from the errors', () => {
+      renderForm();
+
+      expect(
+        screen.getByText(
+          'Password requirements: at least 8 characters, one lowercase letter, one uppercase letter, one number, one symbol.',
+        ),
+      ).toBeTruthy();
+      expect(screen.queryByRole('alert')).toBeNull();
     });
 
     it('reports mismatched passwords', () => {
@@ -164,7 +187,7 @@ describe('PatientSignUpForm', () => {
       fillDetails();
       click('Sign up');
 
-      expect((await screen.findByRole('alert')).textContent).toBe(
+      expect((await screen.findByRole('alert')).textContent).toContain(
         'Too many sign ups right now.',
       );
       expect(
@@ -193,7 +216,9 @@ describe('PatientSignUpForm', () => {
       await reachVerifyStep();
       click('Verify and create account');
 
-      expect(alertText()).toBe('Enter the temporary password from your email.');
+      expect(alertText()).toContain(
+        'Enter the temporary password from your email.',
+      );
       expect(mockVerify).not.toHaveBeenCalled();
     });
 
@@ -231,7 +256,7 @@ describe('PatientSignUpForm', () => {
       type(/^Temporary password/, 'wrong');
       click('Verify and create account');
 
-      expect((await screen.findByRole('alert')).textContent).toBe(
+      expect((await screen.findByRole('alert')).textContent).toContain(
         'That temporary password is incorrect.',
       );
       expect(
