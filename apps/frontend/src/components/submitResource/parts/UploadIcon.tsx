@@ -1,7 +1,7 @@
 import { Icon } from '@chakra-ui/react';
 
 /**
- * Left arrow shown before "Back" in the submission form's back link.
+ * Upload Icon shown inside of the image upload field.
  * Inline SVG because the project has no icon library yet. Decorative, so hidden from screen readers.
  *
  * @returns The icon element.
