@@ -76,7 +76,8 @@ export const STATUS_OPTIONS: FilterOption<ResourceStatus>[] = Object.values(
   .map((status) => ({ value: status, label: status }));
 
 /**
- * The fields of a backend Resource that the review queue uses, as returned by POST /api/resources/find.
+ * The fields of a backend Resource that the review queue uses, 
+ * as returned by POST /api/resources/find and GET /api/resources/mine.
  * The shared Resource type is out of date with the backend, so the queue uses this narrow type instead.
  */
 export interface ReviewQueueResourceResponse {
