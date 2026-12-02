@@ -21,6 +21,10 @@ import {
   GENERIC_ERROR_MESSAGE,
   INVALID_OR_EXPIRED_CODE_MESSAGE,
 } from '../../auth/passwordReset';
+import {
+  INVALID_VERIFICATION_CODE_MESSAGE,
+  VERIFY_EMAIL_INSTRUCTIONS,
+} from './signUpSteps';
 import { Status } from '../../types';
 
 /**
@@ -65,7 +69,7 @@ const renderModal = (
   props: {
     initialView?: AuthView;
     onClose?: () => void;
-    onSignUp?: (values: SignUpValues) => Promise<void>;
+    onSignUp?: (values: SignUpValues) => Promise<string | void>;
   } = {},
 ) => {
   const onClose = props.onClose ?? jest.fn();
@@ -503,16 +507,19 @@ describe('AuthModal', () => {
         first: 'Sam',
         last: 'Lee',
         email: 'sam@gmail.com',
-        password: VALID_PASSWORD,
-        confirm: VALID_PASSWORD,
         ...overrides,
       };
       type(/^First name/, values.first);
       type(/^Last name/, values.last);
       type(/^Email/, values.email);
-      type(/^Password/, values.password);
-      type(/^Confirm Password/, values.confirm);
     };
+
+    it('asks only for name and email: the password comes after verification', () => {
+      renderModal({ initialView: 'signUp' });
+
+      expect(screen.queryByLabelText(/^Password/)).toBeNull();
+      expect(screen.queryByLabelText(/^Confirm Password/)).toBeNull();
+    });
 
     it('shows an error under every blank field', () => {
       const onSignUp = jest.fn();
@@ -522,45 +529,41 @@ describe('AuthModal', () => {
       expect(screen.getByText('Enter your first name.')).toBeTruthy();
       expect(screen.getByText('Enter your last name.')).toBeTruthy();
       expect(screen.getByText('Enter your email.')).toBeTruthy();
-      expect(screen.getByText('Enter a password.')).toBeTruthy();
-      expect(screen.getByText('Re-enter your password.')).toBeTruthy();
       expect(onSignUp).not.toHaveBeenCalled();
     });
 
-    it('shows the password rules as helper text', () => {
-      renderModal({ initialView: 'signUp' });
-      expect(
-        screen.getByText(
-          'Must be at least 8 characters long, 1 lowercase, 1 uppercase, 1 number, 1 symbol',
-        ),
-      ).toBeTruthy();
-    });
-
-    it('reports a weak password and a mismatch', () => {
+    it('rejects a malformed email', () => {
       const onSignUp = jest.fn();
       renderModal({ initialView: 'signUp', onSignUp });
-      fillForm({ password: 'weak', confirm: 'different' });
+      fillForm({ email: 'sam@' });
       click('Sign Up');
 
-      expect(screen.getByText(/Your password must contain/)).toBeTruthy();
-      expect(screen.getByText('The passwords do not match.')).toBeTruthy();
+      expect(screen.getByText('Enter a valid email address.')).toBeTruthy();
       expect(onSignUp).not.toHaveBeenCalled();
     });
 
-    it('passes the trimmed values to onSignUp once everything is valid', async () => {
+    it('passes the trimmed name and email to onSignUp, then moves to Verify Email', async () => {
       const onSignUp = jest.fn().mockResolvedValue(undefined);
       renderModal({ initialView: 'signUp', onSignUp });
       fillForm({ first: ' Sam ', last: ' Lee ', email: ' sam@gmail.com ' });
       click('Sign Up');
 
-      await waitFor(() =>
-        expect(onSignUp).toHaveBeenCalledWith({
-          firstName: 'Sam',
-          lastName: 'Lee',
-          email: 'sam@gmail.com',
-          password: VALID_PASSWORD,
-        }),
-      );
+      await waitFor(() => expect(heading()).toBe('Verify Your Email'));
+      expect(onSignUp).toHaveBeenCalledWith({
+        firstName: 'Sam',
+        lastName: 'Lee',
+        email: 'sam@gmail.com',
+      });
+      expect(screen.getByText(VERIFY_EMAIL_INSTRUCTIONS)).toBeTruthy();
+    });
+
+    it('shows the instructions onSignUp returns instead of the default ones', async () => {
+      const onSignUp = jest.fn().mockResolvedValue('Check your inbox.');
+      renderModal({ initialView: 'signUp', onSignUp });
+      fillForm();
+      click('Sign Up');
+
+      expect(await screen.findByText('Check your inbox.')).toBeTruthy();
     });
 
     it('says sign up is unavailable when no handler is connected', () => {
@@ -573,23 +576,229 @@ describe('AuthModal', () => {
       );
     });
 
-    it('shows the error when onSignUp rejects', async () => {
+    it('shows the error when onSignUp rejects and stays on Sign Up', async () => {
       const onSignUp = jest
         .fn()
-        .mockRejectedValue(new Error('Email already in use.'));
+        .mockRejectedValue(new Error('Too many sign ups right now.'));
       renderModal({ initialView: 'signUp', onSignUp });
       fillForm();
       click('Sign Up');
 
       expect((await screen.findByRole('alert')).textContent).toBe(
-        'Email already in use.',
+        'Too many sign ups right now.',
       );
+      expect(heading()).toBe('Sign Up');
     });
 
     it('links back to Log In', () => {
       renderModal({ initialView: 'signUp' });
       click('Log In');
       expect(heading()).toBe('Log In');
+    });
+
+    it.each(['signUpVerify', 'signUpPassword'] as const)(
+      'cannot open on %s without the earlier steps',
+      (view) => {
+        renderModal({ initialView: view, onSignUp: jest.fn() });
+        expect(heading()).toBe('Sign Up');
+      },
+    );
+  });
+
+  /** Fills in and submits the Sign Up view, then waits for Verify Email. */
+  const reachVerify = async (
+    onSignUp = jest.fn().mockResolvedValue(undefined),
+  ) => {
+    const utils = renderModal({ initialView: 'signUp', onSignUp });
+    type(/^First name/, 'Sam');
+    type(/^Last name/, 'Lee');
+    type(/^Email/, 'sam@gmail.com');
+    click('Sign Up');
+    await waitFor(() => expect(heading()).toBe('Verify Your Email'));
+    return { ...utils, onSignUp };
+  };
+
+  /** Gets through Verify Email with a code Cognito accepts, then waits for Choose Your Password. */
+  const reachPassword = async () => {
+    mockSignIn.mockResolvedValue({ kind: 'NEW_PASSWORD_REQUIRED' });
+    const utils = await reachVerify();
+    type(/^Verification Code/, ' Code-123 ');
+    click('Verify Email');
+    await waitFor(() => expect(heading()).toBe('Choose Your Password'));
+    return utils;
+  };
+
+  describe('Verify Email view', () => {
+    it('asks for the code before calling Cognito', async () => {
+      await reachVerify();
+      click('Verify Email');
+
+      expect(
+        screen.getByText('Enter the verification code from your email.'),
+      ).toBeTruthy();
+      expect(mockSignIn).not.toHaveBeenCalled();
+    });
+
+    it('signs in to Cognito with the trimmed code, then asks for a password', async () => {
+      await reachPassword();
+
+      expect(mockSignIn).toHaveBeenCalledWith('sam@gmail.com', 'Code-123');
+      expect(mockCompleteNewPassword).not.toHaveBeenCalled();
+    });
+
+    it('finishes sign in directly if the code signed the user straight in', async () => {
+      mockSignIn.mockResolvedValue({ kind: 'SIGNED_IN' });
+      mockIdentity.mockResolvedValue({
+        id: 4,
+        status: Status.PATIENT,
+        firstName: 'Sam',
+        lastName: 'Lee',
+        email: 'sam@gmail.com',
+      });
+      const { onClose } = await reachVerify();
+      type(/^Verification Code/, 'Code-123');
+      click('Verify Email');
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(mockCompleteNewPassword).not.toHaveBeenCalled();
+    });
+
+    it.each(['NotAuthorizedException', 'UserNotFoundException'])(
+      'shows the same message for %s, so it never reveals whether the account exists',
+      async (name) => {
+        mockSignIn.mockRejectedValue(
+          Object.assign(new Error('nope'), { name }),
+        );
+        await reachVerify();
+        type(/^Verification Code/, 'wrong');
+        click('Verify Email');
+
+        expect((await screen.findByRole('alert')).textContent).toBe(
+          INVALID_VERIFICATION_CODE_MESSAGE,
+        );
+        expect(heading()).toBe('Verify Your Email');
+      },
+    );
+
+    it('asks onSignUp again for a new code', async () => {
+      const { onSignUp } = await reachVerify();
+      onSignUp.mockClear();
+      click('Send a new code');
+
+      await waitFor(() =>
+        expect(onSignUp).toHaveBeenCalledWith({
+          firstName: 'Sam',
+          lastName: 'Lee',
+          email: 'sam@gmail.com',
+        }),
+      );
+      expect(
+        await screen.findByText(
+          'If this email can be used, a new verification code was sent.',
+        ),
+      ).toBeTruthy();
+    });
+
+    it('reports a resend failure', async () => {
+      const onSignUp = jest
+        .fn()
+        .mockResolvedValueOnce(undefined)
+        .mockRejectedValueOnce(new Error('Too many sign ups right now.'));
+      await reachVerify(onSignUp);
+      click('Send a new code');
+
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        'Too many sign ups right now.',
+      );
+    });
+
+    it('goes back to Sign Up', async () => {
+      await reachVerify();
+      click('Back to Sign Up');
+      expect(heading()).toBe('Sign Up');
+    });
+  });
+
+  describe('Choose Your Password view', () => {
+    it('shows the password rules as helper text', async () => {
+      await reachPassword();
+      expect(
+        screen.getByText(
+          'Must be at least 8 characters long, 1 lowercase, 1 uppercase, 1 number, 1 symbol',
+        ),
+      ).toBeTruthy();
+    });
+
+    it('reports a weak password and a mismatch without calling Cognito', async () => {
+      await reachPassword();
+      type(/^Password/, 'weak');
+      type(/^Confirm Password/, 'different');
+      click('Create Account');
+
+      expect(screen.getByText(/Your password must contain/)).toBeTruthy();
+      expect(screen.getByText('The passwords do not match.')).toBeTruthy();
+      expect(mockCompleteNewPassword).not.toHaveBeenCalled();
+    });
+
+    it('sets the password with Cognito, then finishes sign in', async () => {
+      mockCompleteNewPassword.mockResolvedValue();
+      mockIdentity.mockResolvedValue({
+        id: 4,
+        status: Status.PATIENT,
+        firstName: 'Sam',
+        lastName: 'Lee',
+        email: 'sam@gmail.com',
+      });
+      const { onClose, onSignUp } = await reachPassword();
+      type(/^Password/, VALID_PASSWORD);
+      type(/^Confirm Password/, VALID_PASSWORD);
+      click('Create Account');
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(mockCompleteNewPassword).toHaveBeenCalledWith(VALID_PASSWORD);
+      // The password never goes to the sign up handler (the backend).
+      expect(JSON.stringify(onSignUp.mock.calls)).not.toContain(VALID_PASSWORD);
+    });
+
+    it("re-verifies with the code and retries once if Cognito's challenge expired", async () => {
+      mockIdentity.mockResolvedValue({
+        id: 4,
+        status: Status.PATIENT,
+        firstName: 'Sam',
+        lastName: 'Lee',
+        email: 'sam@gmail.com',
+      });
+      const { onClose } = await reachPassword();
+      mockSignIn.mockClear();
+      mockCompleteNewPassword
+        .mockRejectedValueOnce(
+          Object.assign(new Error('expired'), {
+            name: 'NotAuthorizedException',
+          }),
+        )
+        .mockResolvedValueOnce();
+      type(/^Password/, VALID_PASSWORD);
+      type(/^Confirm Password/, VALID_PASSWORD);
+      click('Create Account');
+
+      await waitFor(() => expect(onClose).toHaveBeenCalled());
+      expect(mockSignIn).toHaveBeenCalledWith('sam@gmail.com', 'Code-123');
+      expect(mockCompleteNewPassword).toHaveBeenCalledTimes(2);
+    });
+
+    it('shows the error when Cognito rejects the password', async () => {
+      await reachPassword();
+      mockCompleteNewPassword.mockRejectedValue(
+        Object.assign(new Error('bad'), { name: 'LimitExceededException' }),
+      );
+      type(/^Password/, VALID_PASSWORD);
+      type(/^Confirm Password/, VALID_PASSWORD);
+      click('Create Account');
+
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        'Too many attempts, try again later.',
+      );
+      expect(heading()).toBe('Choose Your Password');
     });
   });
 
