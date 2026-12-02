@@ -78,6 +78,16 @@ export class User {
 }
 
 /**
+ * What the frontend sends the backend to start a patient sign up.
+ * There is deliberately no password (it only ever goes to Cognito) and no role (the backend only creates patients).
+ */
+export interface PatientSignUpDetails {
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+/**
  * Represents a Resource entity.
  *
  * This entity is used to store data sources like food pantries or housing programs.

@@ -74,4 +74,39 @@ describe('CognitoAdminService', () => {
 
     await expect(service.userExists('a@b.com')).rejects.toThrow('denied');
   });
+
+  it('reports a found user with its account status', async () => {
+    send.mockResolvedValue({ Username: 'a@b.com', UserStatus: 'FORCE_CHANGE_PASSWORD' });
+
+    await expect(service.lookUpUser('a@b.com')).resolves.toEqual({
+      kind: 'found',
+      status: 'FORCE_CHANGE_PASSWORD',
+    });
+  });
+
+  it('reports a missing user explicitly instead of returning null', async () => {
+    send.mockRejectedValue(
+      Object.assign(new Error('not found'), { name: 'UserNotFoundException' }),
+    );
+
+    await expect(service.lookUpUser('a@b.com')).resolves.toEqual({
+      kind: 'not-found',
+    });
+  });
+
+  it('asks Cognito to resend the temporary password without sending one itself', async () => {
+    send.mockResolvedValue({ User: { Username: 'a@b.com' } });
+
+    await service.resendInvitation('a@b.com');
+
+    const command = send.mock.calls[0][0] as AdminCreateUserCommand;
+    expect(command).toBeInstanceOf(AdminCreateUserCommand);
+    expect(command.input).toEqual({
+      UserPoolId: 'us-east-2_test',
+      Username: 'a@b.com',
+      MessageAction: 'RESEND',
+      DesiredDeliveryMediums: ['EMAIL'],
+    });
+    expect(command.input).not.toHaveProperty('TemporaryPassword');
+  });
 });

@@ -2,7 +2,7 @@ import axios, { type AxiosInstance } from 'axios';
 import { getIdToken } from '../auth/cognito';
 
 import { defaultBaseUrl } from './apiBaseUrl';
-import { Resource, Score, Tag, User } from '../types';
+import { PatientSignUpDetails, Resource, Score, Tag, User } from '../types';
 import { mapReviewStatus } from '../utils/mapReviewStatus';
 import {
   REVIEW_QUEUE_HIDDEN_STATUSES,
@@ -51,6 +51,26 @@ export class ApiClient {
    */
   public async getCurrentIdentity(): Promise<User> {
     return this.get('/api/auth/me') as Promise<User>;
+  }
+
+  /**
+   * Starts a patient sign up (POST /api/sign-up/patient). Public: no token is needed.
+   *
+   * Only the name and email are sent. The patient's password is never part of this request; it goes
+   * straight from the browser to Cognito (see auth/patientSignUp.ts).
+   *
+   * @param details The patient's first name, last name and email.
+   * @returns The backend's generic message. It is the same whether or not the email already had an
+   * account, so it cannot be used to discover accounts.
+   */
+  public async signUpPatient(
+    details: PatientSignUpDetails,
+  ): Promise<{ message: string }> {
+    return this.post('/api/sign-up/patient', {
+      firstName: details.firstName,
+      lastName: details.lastName,
+      email: details.email,
+    }) as Promise<{ message: string }>;
   }
 
   /**
