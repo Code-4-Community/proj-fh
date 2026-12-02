@@ -47,7 +47,7 @@ export class PatientSignUpController {
     type: PatientSignUpResponse,
     description:
       'Same response for new and existing emails. For a new email, a PATIENT user was created in Cognito ' +
-      'and the database, and Cognito emailed a temporary password used to verify the email.',
+      'and the database, and Cognito emailed a one-time verification code (a temporary password) used to verify the email.',
   })
   @ApiBadRequestResponse({
     description:

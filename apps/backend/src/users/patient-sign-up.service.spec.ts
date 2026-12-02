@@ -45,7 +45,7 @@ describe('PatientSignUpService', () => {
   let repo: { createQueryBuilder: jest.Mock; insert: jest.Mock };
   let cognito: {
     userPoolId: string;
-    getUserStatus: jest.Mock;
+    lookUpUser: jest.Mock;
     createInvitedUser: jest.Mock;
     resendInvitation: jest.Mock;
     deleteUser: jest.Mock;
@@ -70,7 +70,7 @@ describe('PatientSignUpService', () => {
     };
     cognito = {
       userPoolId: 'us-east-2_test',
-      getUserStatus: jest.fn().mockResolvedValue(null),
+      lookUpUser: jest.fn().mockResolvedValue({ kind: 'not-found' }),
       createInvitedUser: jest.fn().mockResolvedValue({
         Username: 'cognito-sub-123',
         UserStatus: 'FORCE_CHANGE_PASSWORD',
@@ -149,7 +149,7 @@ describe('PatientSignUpService', () => {
       'rejects a blank %s with 400 before touching Cognito or the database',
       async (_field, body) => {
         expect(await statusOf(service.signUp(body))).toBe(400);
-        expect(cognito.getUserStatus).not.toHaveBeenCalled();
+        expect(cognito.lookUpUser).not.toHaveBeenCalled();
         expect(cognito.createInvitedUser).not.toHaveBeenCalled();
         expect(repo.insert).not.toHaveBeenCalled();
       },
@@ -162,7 +162,10 @@ describe('PatientSignUpService', () => {
         id: 1,
         status: Status.COMMUNITY_STAFF,
       });
-      cognito.getUserStatus.mockResolvedValue('CONFIRMED');
+      cognito.lookUpUser.mockResolvedValue({
+        kind: 'found',
+        status: 'CONFIRMED',
+      });
 
       await expect(service.signUp(dto)).resolves.toEqual(accepted);
       expect(cognito.createInvitedUser).not.toHaveBeenCalled();
@@ -171,16 +174,22 @@ describe('PatientSignUpService', () => {
     });
 
     it('returns the same message and creates nothing when the email is only in Cognito', async () => {
-      cognito.getUserStatus.mockResolvedValue('CONFIRMED');
+      cognito.lookUpUser.mockResolvedValue({
+        kind: 'found',
+        status: 'CONFIRMED',
+      });
 
       await expect(service.signUp(dto)).resolves.toEqual(accepted);
       expect(cognito.createInvitedUser).not.toHaveBeenCalled();
       expect(repo.insert).not.toHaveBeenCalled();
     });
 
-    it('resends the temporary password to a patient who never finished signing up', async () => {
+    it('resends the verification code to a patient who never finished signing up', async () => {
       queryBuilder.getOne.mockResolvedValue({ id: 3, status: Status.PATIENT });
-      cognito.getUserStatus.mockResolvedValue('FORCE_CHANGE_PASSWORD');
+      cognito.lookUpUser.mockResolvedValue({
+        kind: 'found',
+        status: 'FORCE_CHANGE_PASSWORD',
+      });
 
       await expect(service.signUp(dto)).resolves.toEqual(accepted);
       expect(cognito.resendInvitation).toHaveBeenCalledWith(
@@ -195,7 +204,10 @@ describe('PatientSignUpService', () => {
         id: 4,
         status: Status.COMMUNITY_STAFF,
       });
-      cognito.getUserStatus.mockResolvedValue('FORCE_CHANGE_PASSWORD');
+      cognito.lookUpUser.mockResolvedValue({
+        kind: 'found',
+        status: 'FORCE_CHANGE_PASSWORD',
+      });
 
       await expect(service.signUp(dto)).resolves.toEqual(accepted);
       expect(cognito.resendInvitation).not.toHaveBeenCalled();
@@ -203,7 +215,10 @@ describe('PatientSignUpService', () => {
 
     it('still returns the same message when the resend fails', async () => {
       queryBuilder.getOne.mockResolvedValue({ id: 3, status: Status.PATIENT });
-      cognito.getUserStatus.mockResolvedValue('FORCE_CHANGE_PASSWORD');
+      cognito.lookUpUser.mockResolvedValue({
+        kind: 'found',
+        status: 'FORCE_CHANGE_PASSWORD',
+      });
       cognito.resendInvitation.mockRejectedValue(
         awsError('LimitExceededException'),
       );
@@ -232,9 +247,7 @@ describe('PatientSignUpService', () => {
     });
 
     it('fails with 500 and creates nothing when the Cognito lookup fails', async () => {
-      cognito.getUserStatus.mockRejectedValue(
-        awsError('AccessDeniedException'),
-      );
+      cognito.lookUpUser.mockRejectedValue(awsError('AccessDeniedException'));
 
       expect(await statusOf(service.signUp(dto))).toBe(500);
       expect(cognito.createInvitedUser).not.toHaveBeenCalled();

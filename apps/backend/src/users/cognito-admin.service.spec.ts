@@ -75,18 +75,23 @@ describe('CognitoAdminService', () => {
     await expect(service.userExists('a@b.com')).rejects.toThrow('denied');
   });
 
-  it('returns the account status of an existing user', async () => {
+  it('reports a found user with its account status', async () => {
     send.mockResolvedValue({ Username: 'a@b.com', UserStatus: 'FORCE_CHANGE_PASSWORD' });
 
-    await expect(service.getUserStatus('a@b.com')).resolves.toBe('FORCE_CHANGE_PASSWORD');
+    await expect(service.lookUpUser('a@b.com')).resolves.toEqual({
+      kind: 'found',
+      status: 'FORCE_CHANGE_PASSWORD',
+    });
   });
 
-  it('returns null status for a missing user', async () => {
+  it('reports a missing user explicitly instead of returning null', async () => {
     send.mockRejectedValue(
       Object.assign(new Error('not found'), { name: 'UserNotFoundException' }),
     );
 
-    await expect(service.getUserStatus('a@b.com')).resolves.toBeNull();
+    await expect(service.lookUpUser('a@b.com')).resolves.toEqual({
+      kind: 'not-found',
+    });
   });
 
   it('asks Cognito to resend the temporary password without sending one itself', async () => {

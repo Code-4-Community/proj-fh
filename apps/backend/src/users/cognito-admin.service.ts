@@ -4,6 +4,7 @@ import {
   AdminDeleteUserCommand,
   AdminGetUserCommand,
   CognitoIdentityProviderClient,
+  UserStatusType,
   UserType,
 } from '@aws-sdk/client-cognito-identity-provider';
 import { envUtility } from '../utils/env';
@@ -24,6 +25,19 @@ export function awsErrorInfo(err: unknown) {
     awsRequestId: e?.$metadata?.requestId,
   };
 }
+
+/**
+ * The outcome of looking an email up in the user pool. "Not found" is a normal,
+ * expected answer, so it gets its own explicit case instead of `null` (which
+ * would look the same as a bug that returned nothing).
+ */
+export type CognitoUserLookup =
+  | { kind: 'not-found' }
+  | {
+      kind: 'found';
+      /** e.g. FORCE_CHANGE_PASSWORD (never signed in) or CONFIRMED (active). */
+      status: UserStatusType;
+    };
 
 /**
  * Thin wrapper around the Cognito admin APIs used to invite staff and sign up patients.
@@ -47,29 +61,29 @@ export class CognitoAdminService {
    * @throws any Cognito error other than UserNotFoundException.
    */
   async userExists(email: string): Promise<boolean> {
-    return (await this.getUserStatus(email)) !== null;
+    return (await this.lookUpUser(email)).kind === 'found';
   }
 
   /**
-   * Looks up the Cognito account status for this email (for example
-   * `FORCE_CHANGE_PASSWORD` for an account whose temporary password was never
-   * replaced, or `CONFIRMED` for an active account).
+   * Looks up the Cognito account for this email.
+   * The pool's usernames are case-insensitive, so the lookup is too.
    *
    * @param email The email (Cognito username) to look up.
-   * @returns the account status, or `null` if the pool has no such user.
+   * @returns `{ kind: 'not-found' }` if the pool has no such user, otherwise
+   * `{ kind: 'found', status }` with the account's Cognito status.
    * @throws any Cognito error other than UserNotFoundException.
    */
-  async getUserStatus(email: string): Promise<string | null> {
+  async lookUpUser(email: string): Promise<CognitoUserLookup> {
     try {
       const result = await this.client.send(
         new AdminGetUserCommand({ UserPoolId: this.userPoolId, Username: email }),
       );
-      // AdminGetUser always returns a status for an existing user; fall back to
-      // UNKNOWN so an odd response still counts as "exists".
-      return result.UserStatus ?? 'UNKNOWN';
+      // AdminGetUser always returns a status for an existing user; UNKNOWN is
+      // Cognito's own value for a status it cannot report.
+      return { kind: 'found', status: result.UserStatus ?? 'UNKNOWN' };
     } catch (err) {
       if (awsErrorInfo(err).errorName === 'UserNotFoundException') {
-        return null;
+        return { kind: 'not-found' };
       }
       throw err;
     }

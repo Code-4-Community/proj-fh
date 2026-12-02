@@ -9,18 +9,33 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { UserType } from '@aws-sdk/client-cognito-identity-provider';
+import {
+  UserStatusType,
+  UserType,
+} from '@aws-sdk/client-cognito-identity-provider';
 import { User } from './user.entity';
 import { Status } from './types';
-import { CognitoAdminService, awsErrorInfo } from './cognito-admin.service';
+import {
+  CognitoAdminService,
+  CognitoUserLookup,
+  awsErrorInfo,
+} from './cognito-admin.service';
 import { PatientSignUpDto } from './dto/patient-sign-up.dto';
 import {
   PATIENT_SIGN_UP_ACCEPTED_MESSAGE,
   PatientSignUpResponse,
 } from './dto/patient-sign-up.response';
 
-/** Cognito status of an account whose temporary password has not been replaced yet. */
-const FORCE_CHANGE_PASSWORD = 'FORCE_CHANGE_PASSWORD';
+/** Cognito status of an account whose emailed code has not been used to set a password yet. */
+const FORCE_CHANGE_PASSWORD = UserStatusType.FORCE_CHANGE_PASSWORD;
+
+/** What already exists for an email, in each store. */
+type ExistingAccounts = {
+  /** The database row with this email, if any. */
+  inDatabase: User | null;
+  /** Whether Cognito has an account for this email, and its status if so. */
+  cognito: CognitoUserLookup;
+};
 
 /** Shown for any failure we cannot explain to the patient more specifically. */
 const GENERIC_FAILURE_MESSAGE =
@@ -31,12 +46,12 @@ const GENERIC_FAILURE_MESSAGE =
  *
  * How the whole flow keeps the password away from the backend and verifies the email:
  * 1. The browser sends only first name, last name, and email to `signUp`.
- * 2. Cognito creates the account and emails a temporary password it generated.
- *    The backend never sends, sees, or stores any password.
- * 3. The browser signs in to Cognito with that emailed temporary password, which
- *    proves the patient owns the inbox, and answers Cognito's new-password
- *    challenge with the password the patient chose. Until then the account
- *    cannot be used.
+ * 2. Cognito creates the account and emails a one-time code it generated. (AdminCreateUser
+ *    always sends a "temporary password"; patients see it called a verification code.)
+ *    The backend never sends, sees, or stores any password or code.
+ * 3. The browser signs in to Cognito with that code, which proves the patient owns
+ *    the inbox. The patient then chooses a password, which the browser gives
+ *    straight to Cognito. Until then the account cannot be used.
  *
  * Guarantees:
  * - The role is always {@link Status.PATIENT}. It is hard-coded here, and the
@@ -80,7 +95,7 @@ export class PatientSignUpService {
     }
 
     const existing = await this.findExistingAccount(email);
-    if (existing.inDatabase || existing.cognitoStatus !== null) {
+    if (existing.inDatabase || existing.cognito.kind === 'found') {
       await this.handleExistingAccount(email, existing);
       return this.accepted();
     }
@@ -119,9 +134,7 @@ export class PatientSignUpService {
    * @throws {InternalServerErrorException} If either lookup fails, so we never
    * create an account we could not check for.
    */
-  private async findExistingAccount(
-    email: string,
-  ): Promise<{ inDatabase: User | null; cognitoStatus: string | null }> {
+  private async findExistingAccount(email: string): Promise<ExistingAccounts> {
     let inDatabase: User | null;
     try {
       inDatabase = await this.repo
@@ -136,9 +149,9 @@ export class PatientSignUpService {
       throw new InternalServerErrorException(GENERIC_FAILURE_MESSAGE);
     }
 
-    let cognitoStatus: string | null;
+    let cognito: CognitoUserLookup;
     try {
-      cognitoStatus = await this.cognito.getUserStatus(email);
+      cognito = await this.cognito.lookUpUser(email);
     } catch (err) {
       this.logger.error({
         msg: 'Cognito AdminGetUser failed during patient sign up',
@@ -147,7 +160,7 @@ export class PatientSignUpService {
       throw new InternalServerErrorException(GENERIC_FAILURE_MESSAGE);
     }
 
-    return { inDatabase, cognitoStatus };
+    return { inDatabase, cognito };
   }
 
   /**
@@ -155,25 +168,29 @@ export class PatientSignUpService {
    * and the caller returns the generic response either way.
    *
    * The one thing we do is help a patient who signed up before but never used
-   * their temporary password (it expires after a few days): Cognito emails
-   * them a fresh one. That only happens for an existing *patient* still in
+   * their emailed code (it expires after a few days): Cognito emails them a
+   * fresh one. That only happens for an existing *patient* still in
    * FORCE_CHANGE_PASSWORD, so this can never touch a staff or admin invite.
    * Failures are logged and swallowed, because surfacing them would reveal
    * that the account exists.
    */
   private async handleExistingAccount(
     email: string,
-    existing: { inDatabase: User | null; cognitoStatus: string | null },
+    existing: ExistingAccounts,
   ): Promise<void> {
     const isUnfinishedPatient =
       existing.inDatabase?.status === Status.PATIENT &&
-      existing.cognitoStatus === FORCE_CHANGE_PASSWORD;
+      existing.cognito.kind === 'found' &&
+      existing.cognito.status === FORCE_CHANGE_PASSWORD;
 
     if (!isUnfinishedPatient) {
       this.logger.log({
         msg: 'Patient sign up for an email that already has an account; nothing was created',
         inDatabase: existing.inDatabase !== null,
-        cognitoStatus: existing.cognitoStatus,
+        cognitoStatus:
+          existing.cognito.kind === 'found'
+            ? existing.cognito.status
+            : 'not-found',
       });
       return;
     }
@@ -181,12 +198,12 @@ export class PatientSignUpService {
     try {
       await this.cognito.resendInvitation(email);
       this.logger.log({
-        msg: 'Resent the temporary password to a patient who had not finished sign up',
+        msg: 'Resent the verification code to a patient who had not finished sign up',
         userId: existing.inDatabase?.id,
       });
     } catch (err) {
       this.logger.warn({
-        msg: 'Could not resend the temporary password to an unfinished patient sign up',
+        msg: 'Could not resend the verification code to an unfinished patient sign up',
         userId: existing.inDatabase?.id,
         ...awsErrorInfo(err),
       });

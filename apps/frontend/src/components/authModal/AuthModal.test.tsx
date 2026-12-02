@@ -17,8 +17,9 @@ import {
 } from '../../auth/cognito';
 import { getIdentityAfterSignIn } from '../../auth/backendIdentity';
 import {
+  choosePatientPassword,
   startPatientSignUp,
-  verifyEmailAndSetPassword,
+  verifyEmailCode,
 } from '../../auth/patientSignUp';
 import {
   GENERIC_ERROR_MESSAGE,
@@ -43,7 +44,8 @@ jest.mock('../../auth/backendIdentity', () => ({
 }));
 jest.mock('../../auth/patientSignUp', () => ({
   startPatientSignUp: jest.fn(),
-  verifyEmailAndSetPassword: jest.fn(),
+  verifyEmailCode: jest.fn(),
+  choosePatientPassword: jest.fn(),
 }));
 
 const refresh = jest.fn();
@@ -62,7 +64,8 @@ const mockRequestReset = jest.mocked(requestPasswordReset);
 const mockConfirmReset = jest.mocked(confirmPasswordReset);
 const mockIdentity = jest.mocked(getIdentityAfterSignIn);
 const mockStartSignUp = jest.mocked(startPatientSignUp);
-const mockVerifyEmail = jest.mocked(verifyEmailAndSetPassword);
+const mockVerifyEmail = jest.mocked(verifyEmailCode);
+const mockChoosePassword = jest.mocked(choosePatientPassword);
 
 // Chakra's global reset is off in the app (see main.tsx); the same system is used here.
 const system = createSystem(defaultConfig, { preflight: false });
@@ -506,16 +509,18 @@ describe('AuthModal', () => {
         first: 'Sam',
         last: 'Lee',
         email: 'sam@gmail.com',
-        password: VALID_PASSWORD,
-        confirm: VALID_PASSWORD,
         ...overrides,
       };
       type(/^First name/, values.first);
       type(/^Last name/, values.last);
       type(/^Email/, values.email);
-      type(/^Password/, values.password);
-      type(/^Confirm Password/, values.confirm);
     };
+
+    it('asks only for name and email: the password comes after verification', () => {
+      renderModal({ initialView: 'signUp' });
+
+      expect(screen.queryByLabelText(/^Password/)).toBeNull();
+    });
 
     it('shows an error under every blank field', () => {
       renderModal({ initialView: 'signUp' });
@@ -524,33 +529,21 @@ describe('AuthModal', () => {
       expect(screen.getByText('Enter your first name.')).toBeTruthy();
       expect(screen.getByText('Enter your last name.')).toBeTruthy();
       expect(screen.getByText('Enter your email.')).toBeTruthy();
-      expect(screen.getByText('Enter a password.')).toBeTruthy();
-      expect(screen.getByText('Re-enter your password.')).toBeTruthy();
       expect(mockStartSignUp).not.toHaveBeenCalled();
     });
 
-    it('shows the password rules as helper text', () => {
+    it('rejects a malformed email', () => {
       renderModal({ initialView: 'signUp' });
-      expect(
-        screen.getByText(
-          'Must be at least 8 characters long, 1 lowercase, 1 uppercase, 1 number, 1 symbol',
-        ),
-      ).toBeTruthy();
-    });
-
-    it('reports a weak password and a mismatch', () => {
-      renderModal({ initialView: 'signUp' });
-      fillForm({ password: 'weak', confirm: 'different' });
+      fillForm({ email: 'sam@' });
       click('Sign Up');
 
-      expect(screen.getByText(/Your password must contain/)).toBeTruthy();
-      expect(screen.getByText('The passwords do not match.')).toBeTruthy();
+      expect(screen.getByText('Enter a valid email address.')).toBeTruthy();
       expect(mockStartSignUp).not.toHaveBeenCalled();
     });
 
-    it('sends only the trimmed name and email, then moves to Verify Email with the instructions', async () => {
+    it('sends the trimmed name and email, then moves to Verify Email with the instructions', async () => {
       mockStartSignUp.mockResolvedValue(
-        'Check your email for a temporary password.',
+        'Check your email for a verification code.',
       );
       renderModal({ initialView: 'signUp' });
       fillForm({ first: ' Sam ', last: ' Lee ', email: ' sam@gmail.com ' });
@@ -563,7 +556,7 @@ describe('AuthModal', () => {
         email: 'sam@gmail.com',
       });
       expect(
-        screen.getByText('Check your email for a temporary password.'),
+        screen.getByText('Check your email for a verification code.'),
       ).toBeTruthy();
     });
 
@@ -587,38 +580,56 @@ describe('AuthModal', () => {
       expect(heading()).toBe('Log In');
     });
 
-    it('cannot open on Verify Email without sign up values', () => {
-      renderModal({ initialView: 'signUpVerify' });
-      expect(heading()).toBe('Sign Up');
-    });
+    it.each(['signUpVerify', 'signUpPassword'] as const)(
+      'cannot open on %s without the earlier steps',
+      (view) => {
+        renderModal({ initialView: view });
+        expect(heading()).toBe('Sign Up');
+      },
+    );
   });
 
-  describe('Verify Email view', () => {
-    /** Completes the Sign Up view so the modal moves on to Verify Email. */
-    const reachVerify = async () => {
-      mockStartSignUp.mockResolvedValue('Check your email.');
-      renderModal({ initialView: 'signUp' });
-      type(/^First name/, 'Sam');
-      type(/^Last name/, 'Lee');
-      type(/^Email/, 'sam@gmail.com');
-      type(/^Password/, VALID_PASSWORD);
-      type(/^Confirm Password/, VALID_PASSWORD);
-      click('Sign Up');
-      await waitFor(() => expect(heading()).toBe('Verify Your Email'));
-    };
+  /** Fills in and submits the Sign Up view, then waits for Verify Email. */
+  const reachVerify = async () => {
+    mockStartSignUp.mockResolvedValue('Check your email.');
+    const utils = renderModal({ initialView: 'signUp' });
+    type(/^First name/, 'Sam');
+    type(/^Last name/, 'Lee');
+    type(/^Email/, 'sam@gmail.com');
+    click('Sign Up');
+    await waitFor(() => expect(heading()).toBe('Verify Your Email'));
+    return utils;
+  };
 
-    it('asks for the temporary password before calling Cognito', async () => {
+  /** Gets through Verify Email with a code Cognito accepts, then waits for Choose Your Password. */
+  const reachPassword = async () => {
+    mockVerifyEmail.mockResolvedValue({ kind: 'PASSWORD_NEEDED' });
+    const utils = await reachVerify();
+    type(/^Verification Code/, ' Code-123 ');
+    click('Verify Email');
+    await waitFor(() => expect(heading()).toBe('Choose Your Password'));
+    return utils;
+  };
+
+  describe('Verify Email view', () => {
+    it('asks for the code before calling Cognito', async () => {
       await reachVerify();
       click('Verify Email');
 
       expect(
-        screen.getByText('Enter the temporary password from your email.'),
+        screen.getByText('Enter the verification code from your email.'),
       ).toBeTruthy();
       expect(mockVerifyEmail).not.toHaveBeenCalled();
     });
 
-    it('verifies with the temporary password and the chosen password, then finishes sign in', async () => {
-      mockVerifyEmail.mockResolvedValue();
+    it('verifies the trimmed code, then asks for a password', async () => {
+      await reachPassword();
+
+      expect(mockVerifyEmail).toHaveBeenCalledWith('sam@gmail.com', 'Code-123');
+    });
+
+    it('finishes sign in directly if the code signed the patient straight in', async () => {
+      mockVerifyEmail.mockResolvedValue({ kind: 'SIGNED_IN' });
       mockIdentity.mockResolvedValue({
         id: 4,
         status: Status.PATIENT,
@@ -626,17 +637,8 @@ describe('AuthModal', () => {
         lastName: 'Lee',
         email: 'sam@gmail.com',
       });
-      const { onClose } = renderModal({ initialView: 'signUp' });
-      mockStartSignUp.mockResolvedValue('Check your email.');
-      type(/^First name/, 'Sam');
-      type(/^Last name/, 'Lee');
-      type(/^Email/, 'sam@gmail.com');
-      type(/^Password/, VALID_PASSWORD);
-      type(/^Confirm Password/, VALID_PASSWORD);
-      click('Sign Up');
-      await waitFor(() => expect(heading()).toBe('Verify Your Email'));
-
-      type(/^Temporary Password/, ' Temp-123 ');
+      const { onClose } = await reachVerify();
+      type(/^Verification Code/, 'Code-123');
       click('Verify Email');
 
       await waitFor(() =>
@@ -644,31 +646,26 @@ describe('AuthModal', () => {
           replace: true,
         }),
       );
-      expect(mockVerifyEmail).toHaveBeenCalledWith(
-        'sam@gmail.com',
-        'Temp-123',
-        VALID_PASSWORD,
-      );
       expect(onClose).toHaveBeenCalled();
     });
 
     it('shows the Cognito error', async () => {
       mockVerifyEmail.mockRejectedValue(
-        new Error('That temporary password is incorrect.'),
+        new Error('That verification code is incorrect.'),
       );
       await reachVerify();
-      type(/^Temporary Password/, 'wrong');
+      type(/^Verification Code/, 'wrong');
       click('Verify Email');
 
       expect((await screen.findByRole('alert')).textContent).toBe(
-        'That temporary password is incorrect.',
+        'That verification code is incorrect.',
       );
     });
 
-    it('can ask for a new temporary password', async () => {
+    it('can ask for a new code', async () => {
       await reachVerify();
       mockStartSignUp.mockClear();
-      click('Send a new temporary password');
+      click('Send a new code');
 
       await waitFor(() =>
         expect(mockStartSignUp).toHaveBeenCalledWith({
@@ -679,15 +676,69 @@ describe('AuthModal', () => {
       );
       expect(
         await screen.findByText(
-          'If this email can be used, a new temporary password was sent.',
+          'If this email can be used, a new verification code was sent.',
         ),
       ).toBeTruthy();
     });
 
-    it('links to Forgot Password and back to Sign Up', async () => {
+    it('links to Forgot Password', async () => {
       await reachVerify();
       click('Forgot Password');
       expect(heading()).toBe('Forgot Password');
+    });
+  });
+
+  describe('Choose Your Password view', () => {
+    it('reports a weak password and a mismatch without calling Cognito', async () => {
+      await reachPassword();
+      type(/^Password/, 'weak');
+      type(/^Confirm Password/, 'different');
+      click('Create Account');
+
+      expect(screen.getByText(/Your password must contain/)).toBeTruthy();
+      expect(screen.getByText('The passwords do not match.')).toBeTruthy();
+      expect(mockChoosePassword).not.toHaveBeenCalled();
+    });
+
+    it('sets the password with Cognito, then finishes sign in', async () => {
+      mockChoosePassword.mockResolvedValue();
+      mockIdentity.mockResolvedValue({
+        id: 4,
+        status: Status.PATIENT,
+        firstName: 'Sam',
+        lastName: 'Lee',
+        email: 'sam@gmail.com',
+      });
+      const { onClose } = await reachPassword();
+      type(/^Password/, VALID_PASSWORD);
+      type(/^Confirm Password/, VALID_PASSWORD);
+      click('Create Account');
+
+      await waitFor(() =>
+        expect(navigate).toHaveBeenCalledWith('/patient-home', {
+          replace: true,
+        }),
+      );
+      expect(mockChoosePassword).toHaveBeenCalledWith(
+        'sam@gmail.com',
+        'Code-123',
+        VALID_PASSWORD,
+      );
+      expect(onClose).toHaveBeenCalled();
+    });
+
+    it('shows the Cognito error', async () => {
+      mockChoosePassword.mockRejectedValue(
+        new Error('Too many attempts, try again later.'),
+      );
+      await reachPassword();
+      type(/^Password/, VALID_PASSWORD);
+      type(/^Confirm Password/, VALID_PASSWORD);
+      click('Create Account');
+
+      expect((await screen.findByRole('alert')).textContent).toBe(
+        'Too many attempts, try again later.',
+      );
     });
   });
 

@@ -7,6 +7,7 @@ import ForgotPasswordRequestView from './views/ForgotPasswordRequestView';
 import LoginView from './views/LoginView';
 import NewPasswordView from './views/NewPasswordView';
 import SignUpView from './views/SignUpView';
+import SignUpPasswordView from './views/SignUpPasswordView';
 import SignUpVerifyView from './views/SignUpVerifyView';
 
 interface AuthModalContentProps {
@@ -17,10 +18,10 @@ interface AuthModalContentProps {
 }
 
 /**
- * The inside of the authentication modal: it owns which of the six views is showing, the email
- * shared between the Log In and Forgot Password views, and the values carried from Sign Up to Verify Email.
+ * The inside of the authentication modal: it owns which of the seven views is showing, the email
+ * shared between the Log In and Forgot Password views, and the values carried through the three sign up views.
  * It lives inside the dialog, which unmounts it on close, so every open starts fresh on the initial view
- * with empty fields (and any password typed on Sign Up is dropped).
+ * with empty fields.
  *
  * @param props - The initial view and the close handler.
  * @returns The active authentication view.
@@ -31,8 +32,10 @@ const AuthModalContent = ({ initialView, onClose }: AuthModalContentProps) => {
   const [email, setEmail] = useState('');
   // One-time message for the next view, e.g. "Your password was changed."
   const [notice, setNotice] = useState<string>();
-  // Sign Up values awaiting email verification. The password stays here and only ever goes to Cognito.
+  // Name and email from Sign Up, carried to Verify Email
   const [pendingSignUp, setPendingSignUp] = useState<SignUpValues>();
+  // The code accepted on Verify Email, carried to Choose Your Password in case Cognito's challenge expires
+  const [verifiedCode, setVerifiedCode] = useState<string>();
   const finishSignIn = useFinishSignIn(onClose);
 
   /**
@@ -46,17 +49,14 @@ const AuthModalContent = ({ initialView, onClose }: AuthModalContentProps) => {
   };
 
   /**
-   * Step 1 of patient sign up: sends the name and email (not the password) to the backend, then moves to
+   * Step 1 of patient sign up: sends the name and email to the backend, then moves to
    * Verify Email with the backend's instructions, which are the same for new and existing emails.
    * @param values The validated Sign Up values.
    */
   const handleSignUp = async (values: SignUpValues) => {
-    const instructions = await startPatientSignUp({
-      firstName: values.firstName,
-      lastName: values.lastName,
-      email: values.email,
-    });
+    const instructions = await startPatientSignUp(values);
     setPendingSignUp(values);
+    setVerifiedCode(undefined);
     navigateTo('signUpVerify', instructions);
   };
 
@@ -84,6 +84,21 @@ const AuthModalContent = ({ initialView, onClose }: AuthModalContentProps) => {
           signUp={pendingSignUp}
           notice={notice}
           onNavigate={navigateTo}
+          onVerified={(code) => {
+            setVerifiedCode(code);
+            navigateTo('signUpPassword');
+          }}
+          onSignedIn={finishSignIn}
+        />
+      ) : (
+        <SignUpView onNavigate={navigateTo} onSignUp={handleSignUp} />
+      );
+    case 'signUpPassword':
+      // Only reachable after Verify Email accepted a code.
+      return pendingSignUp && verifiedCode ? (
+        <SignUpPasswordView
+          email={pendingSignUp.email}
+          code={verifiedCode}
           onSignedIn={finishSignIn}
         />
       ) : (

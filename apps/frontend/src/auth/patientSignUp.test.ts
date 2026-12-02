@@ -3,10 +3,11 @@ import { confirmSignIn, signIn } from 'aws-amplify/auth';
 import apiClient from '../api/apiClient';
 import {
   ALREADY_SIGNED_IN_MESSAGE,
-  INVALID_TEMPORARY_PASSWORD_MESSAGE,
+  INVALID_VERIFICATION_CODE_MESSAGE,
   VERIFY_EMAIL_INSTRUCTIONS,
+  choosePatientPassword,
   startPatientSignUp,
-  verifyEmailAndSetPassword,
+  verifyEmailCode,
 } from './patientSignUp';
 import {
   GENERIC_ERROR_MESSAGE,
@@ -45,7 +46,7 @@ const mockConfirmSignIn = jest.mocked(confirmSignIn);
 const mockSignUpPatient = jest.mocked(apiClient.signUpPatient);
 
 const EMAIL = 'pat@example.com';
-const TEMPORARY_PASSWORD = 'Temp-from-email1';
+const CODE = 'Code-from-email1';
 const CHOSEN_PASSWORD = 'Chosen-password1!';
 const BACKEND_MESSAGE = 'If this email can be used for a new account...';
 
@@ -139,53 +140,45 @@ describe('startPatientSignUp', () => {
   });
 });
 
-describe('verifyEmailAndSetPassword', () => {
+const passwordSet = () =>
+  mockConfirmSignIn.mockResolvedValue({
+    isSignedIn: true,
+    nextStep: { signInStep: 'DONE' },
+  } as Awaited<ReturnType<typeof confirmSignIn>>);
+
+describe('verifyEmailCode', () => {
   afterEach(() => jest.clearAllMocks());
 
-  it('signs in to Cognito with the emailed temporary password, then sets the chosen password', async () => {
+  it('signs in to Cognito with the emailed code and asks for a password next', async () => {
     newPasswordChallenge();
-    mockConfirmSignIn.mockResolvedValue({
-      isSignedIn: true,
-      nextStep: { signInStep: 'DONE' },
-    } as Awaited<ReturnType<typeof confirmSignIn>>);
 
-    await expect(
-      verifyEmailAndSetPassword(EMAIL, TEMPORARY_PASSWORD, CHOSEN_PASSWORD),
-    ).resolves.toBeUndefined();
-
+    await expect(verifyEmailCode(EMAIL, CODE)).resolves.toEqual({
+      kind: 'PASSWORD_NEEDED',
+    });
     expect(mockSignIn).toHaveBeenCalledWith({
       username: EMAIL,
-      password: TEMPORARY_PASSWORD,
+      password: CODE,
     });
-    expect(mockConfirmSignIn).toHaveBeenCalledWith({
-      challengeResponse: CHOSEN_PASSWORD,
-    });
-    expect(mockSignIn.mock.invocationCallOrder[0]).toBeLessThan(
-      mockConfirmSignIn.mock.invocationCallOrder[0],
-    );
+    expect(mockConfirmSignIn).not.toHaveBeenCalled();
   });
 
-  it('never sends either password to the backend', async () => {
-    newPasswordChallenge();
-    mockConfirmSignIn.mockResolvedValue({
-      isSignedIn: true,
-      nextStep: { signInStep: 'DONE' },
-    } as Awaited<ReturnType<typeof confirmSignIn>>);
-
-    await verifyEmailAndSetPassword(EMAIL, TEMPORARY_PASSWORD, CHOSEN_PASSWORD);
-
-    expect(mockSignUpPatient).not.toHaveBeenCalled();
-  });
-
-  it('does not answer a challenge when Cognito signs the user straight in', async () => {
+  it('reports SIGNED_IN when the account already had a permanent password', async () => {
     mockSignIn.mockResolvedValue({
       isSignedIn: true,
       nextStep: { signInStep: 'DONE' },
     } as Awaited<ReturnType<typeof signIn>>);
 
-    await verifyEmailAndSetPassword(EMAIL, TEMPORARY_PASSWORD, CHOSEN_PASSWORD);
+    await expect(verifyEmailCode(EMAIL, CODE)).resolves.toEqual({
+      kind: 'SIGNED_IN',
+    });
+  });
 
-    expect(mockConfirmSignIn).not.toHaveBeenCalled();
+  it('never sends the code to the backend', async () => {
+    newPasswordChallenge();
+
+    await verifyEmailCode(EMAIL, CODE);
+
+    expect(mockSignUpPatient).not.toHaveBeenCalled();
   });
 
   it.each(['NotAuthorizedException', 'UserNotFoundException'])(
@@ -193,32 +186,20 @@ describe('verifyEmailAndSetPassword', () => {
     async (name) => {
       mockSignIn.mockRejectedValue(cognitoError(name));
 
-      await expect(
-        verifyEmailAndSetPassword(EMAIL, 'wrong', CHOSEN_PASSWORD),
-      ).rejects.toThrow(INVALID_TEMPORARY_PASSWORD_MESSAGE);
-      expect(mockConfirmSignIn).not.toHaveBeenCalled();
+      await expect(verifyEmailCode(EMAIL, 'wrong')).rejects.toThrow(
+        INVALID_VERIFICATION_CODE_MESSAGE,
+      );
     },
   );
-
-  it('explains the password rules when Cognito rejects the chosen password', async () => {
-    newPasswordChallenge();
-    mockConfirmSignIn.mockRejectedValue(
-      cognitoError('InvalidPasswordException'),
-    );
-
-    await expect(
-      verifyEmailAndSetPassword(EMAIL, TEMPORARY_PASSWORD, 'weak'),
-    ).rejects.toThrow(PASSWORD_REQUIREMENTS_MESSAGE);
-  });
 
   it.each(['LimitExceededException', 'TooManyRequestsException'])(
     'asks the user to wait on %s',
     async (name) => {
       mockSignIn.mockRejectedValue(cognitoError(name));
 
-      await expect(
-        verifyEmailAndSetPassword(EMAIL, TEMPORARY_PASSWORD, CHOSEN_PASSWORD),
-      ).rejects.toThrow(TOO_MANY_ATTEMPTS_MESSAGE);
+      await expect(verifyEmailCode(EMAIL, CODE)).rejects.toThrow(
+        TOO_MANY_ATTEMPTS_MESSAGE,
+      );
     },
   );
 
@@ -227,19 +208,88 @@ describe('verifyEmailAndSetPassword', () => {
       cognitoError('UserAlreadyAuthenticatedException'),
     );
 
-    await expect(
-      verifyEmailAndSetPassword(EMAIL, TEMPORARY_PASSWORD, CHOSEN_PASSWORD),
-    ).rejects.toThrow(ALREADY_SIGNED_IN_MESSAGE);
+    await expect(verifyEmailCode(EMAIL, CODE)).rejects.toThrow(
+      ALREADY_SIGNED_IN_MESSAGE,
+    );
   });
 
-  it('shows the generic message for an unexpected Cognito step or error', async () => {
+  it('shows the generic message for an unexpected Cognito step', async () => {
     mockSignIn.mockResolvedValue({
       isSignedIn: false,
       nextStep: { signInStep: 'CONFIRM_SIGN_UP' },
     } as Awaited<ReturnType<typeof signIn>>);
 
+    await expect(verifyEmailCode(EMAIL, CODE)).rejects.toThrow(
+      GENERIC_ERROR_MESSAGE,
+    );
+  });
+});
+
+describe('choosePatientPassword', () => {
+  afterEach(() => jest.clearAllMocks());
+
+  it('answers the challenge from the verify step with the chosen password', async () => {
+    passwordSet();
+
     await expect(
-      verifyEmailAndSetPassword(EMAIL, TEMPORARY_PASSWORD, CHOSEN_PASSWORD),
-    ).rejects.toThrow(GENERIC_ERROR_MESSAGE);
+      choosePatientPassword(EMAIL, CODE, CHOSEN_PASSWORD),
+    ).resolves.toBeUndefined();
+    expect(mockConfirmSignIn).toHaveBeenCalledWith({
+      challengeResponse: CHOSEN_PASSWORD,
+    });
+    expect(mockSignIn).not.toHaveBeenCalled();
+  });
+
+  it('never sends the password to the backend', async () => {
+    passwordSet();
+
+    await choosePatientPassword(EMAIL, CODE, CHOSEN_PASSWORD);
+
+    expect(mockSignUpPatient).not.toHaveBeenCalled();
+  });
+
+  it.each(['NotAuthorizedException', 'SignInException'])(
+    're-verifies with the code and retries once when the challenge is gone (%s)',
+    async (name) => {
+      mockConfirmSignIn
+        .mockRejectedValueOnce(cognitoError(name))
+        .mockResolvedValueOnce({
+          isSignedIn: true,
+          nextStep: { signInStep: 'DONE' },
+        } as Awaited<ReturnType<typeof confirmSignIn>>);
+      newPasswordChallenge();
+
+      await expect(
+        choosePatientPassword(EMAIL, CODE, CHOSEN_PASSWORD),
+      ).resolves.toBeUndefined();
+      expect(mockSignIn).toHaveBeenCalledWith({
+        username: EMAIL,
+        password: CODE,
+      });
+      expect(mockConfirmSignIn).toHaveBeenCalledTimes(2);
+      expect(mockConfirmSignIn).toHaveBeenLastCalledWith({
+        challengeResponse: CHOSEN_PASSWORD,
+      });
+    },
+  );
+
+  it('reports an expired code if re-verifying fails', async () => {
+    mockConfirmSignIn.mockRejectedValue(cognitoError('SignInException'));
+    mockSignIn.mockRejectedValue(cognitoError('NotAuthorizedException'));
+
+    await expect(
+      choosePatientPassword(EMAIL, CODE, CHOSEN_PASSWORD),
+    ).rejects.toThrow(INVALID_VERIFICATION_CODE_MESSAGE);
+  });
+
+  it('explains the password rules when Cognito rejects the password, without retrying', async () => {
+    mockConfirmSignIn.mockRejectedValue(
+      cognitoError('InvalidPasswordException'),
+    );
+
+    await expect(choosePatientPassword(EMAIL, CODE, 'weak')).rejects.toThrow(
+      PASSWORD_REQUIREMENTS_MESSAGE,
+    );
+    expect(mockSignIn).not.toHaveBeenCalled();
   });
 });

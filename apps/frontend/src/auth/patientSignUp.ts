@@ -15,12 +15,16 @@ import {
  * The patient sign up flow, shared by the plain sign up page and the authentication modal.
  *
  * 1. `startPatientSignUp` sends ONLY first name, last name and email to the backend. The backend creates
- *    the PATIENT in Cognito and the database (or quietly does nothing if the email is taken) and Cognito
- *    emails a temporary password.
- * 2. `verifyEmailAndSetPassword` signs in to Cognito with that emailed temporary password, which proves
- *    the patient owns the email, then answers Cognito's new-password challenge with the password they
- *    chose in step 1. The chosen password goes from the browser straight to Cognito and is never sent
- *    to the backend.
+ *    the PATIENT in Cognito and the database (or quietly does nothing if the email is taken), and Cognito
+ *    emails a verification code.
+ * 2. `verifyEmailCode` signs in to Cognito with that code, which proves the patient owns the email.
+ * 3. `choosePatientPassword` sets the password the patient picks. It goes from the browser straight to
+ *    Cognito and is never sent to the backend.
+ *
+ * About the "verification code": the backend creates the account with Cognito's AdminCreateUser, and
+ * that API always emails a one-time *temporary password*, not a numeric code. Cognito lets the patient
+ * sign in with it exactly once, after which a new password must be chosen. That is why step 2 is a
+ * sign in. The patient-facing wording calls it a verification code, which is what it does for them.
  *
  * Nothing here may produce output that differs based on whether an account already exists.
  */
@@ -30,18 +34,27 @@ import {
  * text). Doubles as the hint for people who may already have an account.
  */
 export const VERIFY_EMAIL_INSTRUCTIONS =
-  'If this email can be used for a new account, we have emailed it a temporary password. ' +
+  'If this email can be used for a new account, we have emailed it a verification code. ' +
   'Enter it below to verify your email. If no email arrives and you may have created an account ' +
   'before, use Forgot Password to reset your password instead.';
 
-/** A wrong, expired or unusable temporary password. Worded the same whether or not the account exists. */
-export const INVALID_TEMPORARY_PASSWORD_MESSAGE =
-  'That temporary password is incorrect or has expired. Check your email, or sign up again to get a new one. ' +
+/** A wrong, expired or unusable code. Worded the same whether or not the account exists. */
+export const INVALID_VERIFICATION_CODE_MESSAGE =
+  'That verification code is incorrect or has expired. Check your email, or sign up again to get a new one. ' +
   'If you already have an account, use Forgot Password instead.';
 
 /** Shown when the browser still has someone signed in to Cognito. */
 export const ALREADY_SIGNED_IN_MESSAGE =
   'Someone is already signed in on this browser. Sign out, then try again.';
+
+/**
+ * What verifying the code led to.
+ * - `PASSWORD_NEEDED`: the email is verified; the patient now chooses a password (the normal case).
+ * - `SIGNED_IN`: the account already had a permanent password and the patient typed it, so they are
+ *   simply signed in to their own account and there is nothing left to set.
+ */
+export type EmailVerificationResult =
+  { kind: 'PASSWORD_NEEDED' } | { kind: 'SIGNED_IN' };
 
 /**
  * Reads the Cognito/Amplify error name (e.g. "NotAuthorizedException") off an unknown thrown value.
@@ -52,7 +65,16 @@ const getErrorName = (error: unknown): string | undefined =>
     : undefined;
 
 /**
- * Step 1: asks the backend to create the patient account. The password is deliberately not a parameter.
+ * Errors that mean Cognito's sign-in challenge is gone: Amplify lost it (e.g. a page refresh) or Cognito's
+ * challenge session expired (it lasts about 3 minutes). Both are fixed by verifying the code again.
+ */
+const isChallengeSessionLost = (error: unknown): boolean => {
+  const name = getErrorName(error);
+  return name === 'SignInException' || name === 'NotAuthorizedException';
+};
+
+/**
+ * Step 1: asks the backend to create the patient account. There is deliberately no password parameter.
  *
  * @param details The trimmed first name, last name and email.
  * @returns The backend's generic message, identical for new and existing emails.
@@ -92,51 +114,77 @@ export const getStartSignUpErrorMessage = (error: unknown): string => {
 };
 
 /**
- * Step 2: verifies the email and sets the password, using Cognito only.
- *
- * Signs in with the temporary password Cognito emailed (only the inbox owner has it), then completes the
- * new-password challenge with the password the patient chose. On success the patient is signed in to
- * Cognito; the caller then loads their identity from the backend.
+ * Step 2: verifies the email by signing in to Cognito with the emailed code. Only the inbox owner has it.
  *
  * @param email The email the patient signed up with.
- * @param temporaryPassword The temporary password from the email.
- * @param newPassword The password the patient chose on the sign up form.
- * @returns A promise that resolves once the patient is signed in.
- * @throws An Error with a user-facing message if Cognito rejects either step.
+ * @param code The verification code from the email.
+ * @returns Whether the patient now needs to choose a password, or is already signed in.
+ * @throws An Error with a user-facing message if Cognito rejects the code.
  */
-export const verifyEmailAndSetPassword = async (
+export const verifyEmailCode = async (
   email: string,
-  temporaryPassword: string,
-  newPassword: string,
-): Promise<void> => {
+  code: string,
+): Promise<EmailVerificationResult> => {
   try {
-    const result = await signInWithEmailPassword(email, temporaryPassword);
-    // SIGNED_IN would mean the account already had a permanent password and the patient typed it.
-    // They are signed in to their own account, so there is nothing left to set.
-    if (result.kind === 'NEW_PASSWORD_REQUIRED') {
-      await completeNewPasswordChallenge(newPassword);
-    }
+    const result = await signInWithEmailPassword(email, code);
+    return result.kind === 'NEW_PASSWORD_REQUIRED'
+      ? { kind: 'PASSWORD_NEEDED' }
+      : { kind: 'SIGNED_IN' };
   } catch (cause) {
-    throw new Error(getVerifyEmailErrorMessage(cause));
+    throw new Error(getSignUpCognitoErrorMessage(cause));
   }
 };
 
 /**
- * Maps a Cognito error from the verification step to a user-facing message. An unknown account and a
- * wrong temporary password share a message, so the wording never reveals whether the account exists.
+ * Step 3: sets the password the patient chose, completing Cognito's challenge from step 2. On success the
+ * patient is signed in to Cognito; the caller then loads their identity from the backend.
+ *
+ * If the challenge from step 2 is gone (the patient took longer than Cognito's ~3 minute window, or the
+ * page lost Amplify's state), the code is verified again and the password set once more. The code stays
+ * valid for days, so this is invisible to the patient.
+ *
+ * @param email The email the patient signed up with.
+ * @param code The verification code from step 2, needed only for that retry.
+ * @param newPassword The password the patient chose.
+ * @returns A promise that resolves once the password is set and the patient is signed in.
+ * @throws An Error with a user-facing message if Cognito rejects the password or the code.
+ */
+export const choosePatientPassword = async (
+  email: string,
+  code: string,
+  newPassword: string,
+): Promise<void> => {
+  try {
+    try {
+      await completeNewPasswordChallenge(newPassword);
+    } catch (cause) {
+      if (!isChallengeSessionLost(cause)) throw cause;
+      const result = await signInWithEmailPassword(email, code);
+      if (result.kind === 'NEW_PASSWORD_REQUIRED') {
+        await completeNewPasswordChallenge(newPassword);
+      }
+    }
+  } catch (cause) {
+    throw new Error(getSignUpCognitoErrorMessage(cause));
+  }
+};
+
+/**
+ * Maps a Cognito error from the verification or password step to a user-facing message. An unknown
+ * account and a wrong code share a message, so the wording never reveals whether the account exists.
  *
  * @param error The thrown value.
  * @returns The message to display.
  */
-export const getVerifyEmailErrorMessage = (error: unknown): string => {
+export const getSignUpCognitoErrorMessage = (error: unknown): string => {
   switch (getErrorName(error)) {
     case 'NotAuthorizedException':
     case 'UserNotFoundException':
     case 'CodeMismatchException':
     case 'ExpiredCodeException':
-      return INVALID_TEMPORARY_PASSWORD_MESSAGE;
+      return INVALID_VERIFICATION_CODE_MESSAGE;
     case 'InvalidPasswordException':
-      return `${PASSWORD_REQUIREMENTS_MESSAGE} Go back and choose another password.`;
+      return PASSWORD_REQUIREMENTS_MESSAGE;
     case 'LimitExceededException':
     case 'TooManyRequestsException':
       return TOO_MANY_ATTEMPTS_MESSAGE;

@@ -13,9 +13,9 @@ interface AuthModalProps {
 }
 
 /**
- * The authentication modal. One dialog that holds six views the user moves between without leaving
+ * The authentication modal. One dialog that holds seven views the user moves between without leaving
  * the page: Log In, Set a New Password, Forgot Password (request a code), Forgot Password (confirm reset),
- * Sign Up and Verify Email. Log in, the first-login password challenge and password reset talk to Cognito
+ * Sign Up, Verify Email and Choose Your Password. Log in, the first-login password challenge and password reset talk to Cognito
  * through `auth/cognito.ts`. Patient sign up goes through `auth/patientSignUp.ts`: the name and email go to
  * the backend, and the password only ever goes to Cognito.
  *

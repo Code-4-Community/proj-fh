@@ -9,7 +9,7 @@ import { ApiProperty } from '@nestjs/swagger';
  * Forgot Password flow.
  */
 export const PATIENT_SIGN_UP_ACCEPTED_MESSAGE =
-  'If this email can be used for a new account, we have emailed it a temporary password. ' +
+  'If this email can be used for a new account, we have emailed it a verification code. ' +
   'Enter it on the next step to verify your email. If no email arrives and you may have ' +
   'created an account before, use Forgot Password to reset your password instead.';
 
