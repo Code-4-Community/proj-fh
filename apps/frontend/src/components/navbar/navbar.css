@@ -1,12 +1,10 @@
-/* Design values only. Layout (flex, alignment, shrinking) and truncation come from
-   the Chakra components in the navbar; below --page-min-width the bar stops shrinking. */
 .navbar {
-  --navbar-height: 80px;
-  --navbar-gap: clamp(16px, 3vw, 56px);
-  --navbar-link-gap: clamp(16px, 2.7vw, 53px);
-  --navbar-logo-height: clamp(20px, 2vw, 28px);
-  --navbar-avatar-size: 48px;
-  --navbar-font-size: 18px;
+  --navbar-height: 72px;
+  --navbar-gap: clamp(16px, 2.4vw, 36px);
+  --navbar-link-gap: clamp(16px, 2.4vw, 36px);
+  --navbar-logo-height: 24px;
+  --navbar-avatar-size: 36px;
+  --navbar-font-size: 14px;
   --navbar-user-max-width: 280px;
   --navbar-link-icon-size: 20px;
   --navbar-link-icon-gap: 8px;
@@ -23,8 +21,9 @@
   width: 100%;
   min-width: var(--page-min-width);
   height: var(--navbar-height);
-  padding: 0 var(--page-padding-x);
-  background: var(--color-surface-muted);
+  padding: 0 clamp(16px, 7.2vw, 109px) 0 clamp(16px, 2vw, 30px);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .navbar-logo-img {
@@ -35,6 +34,8 @@
 .navbar-links {
   gap: var(--navbar-link-gap);
   flex: 1 0 auto;
+  height: 100%;
+  justify-content: flex-end;
 }
 
 /* Anonymous variant: no user section, so the links sit on the right */
@@ -43,7 +44,19 @@
 }
 
 .navbar-link {
+  position: relative;
+  height: 100%;
   gap: var(--navbar-link-icon-gap);
+}
+
+.navbar-link-active::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--color-accent);
+  content: '';
 }
 
 .navbar-link-icon {
@@ -66,6 +79,7 @@
 /* Inactive links look regular weight, matching the design reference */
 .navbar-link:not(.navbar-link-active) {
   font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
 }
 
 .navbar-link:hover,
@@ -96,11 +110,22 @@
   font-weight: var(--font-weight-regular);
 }
 
+.navbar-user-chevron {
+  flex: 0 0 8px;
+  width: 8px;
+  height: 8px;
+  margin: 0 2px 4px 0;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+
 .navbar-avatar {
   width: var(--navbar-avatar-size);
   height: var(--navbar-avatar-size);
   border-radius: var(--radius-round);
-  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-subtle);
   font-family: var(--font-family-base);
   font-weight: var(--font-weight-bold);
   font-size: var(--navbar-font-size);

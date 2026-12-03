@@ -53,6 +53,7 @@ const NavbarUser = ({ firstName, lastName, to }: NavbarUserProps) => {
         >
           {fullName}
         </Text>
+        <span className="navbar-user-chevron" aria-hidden="true" />
       </RouterLink>
     </Link>
   );

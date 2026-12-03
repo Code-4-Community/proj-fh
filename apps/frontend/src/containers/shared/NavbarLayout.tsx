@@ -1,25 +1,23 @@
-import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 import Navbar from '@components/navbar/Navbar';
 import { NavbarItem } from '@components/navbar/types';
-import { getIdentityAfterSignIn } from '../../auth/backendIdentity';
+import { useAuth } from '../../auth/AuthProvider';
 import '../page.css';
 
 /**
  * Shared layout for authenticated pages: the navbar above the matched child route.
- * The user's first and last name come from the signed-in user's backend record.
+ * The user's first and last name come from the shared authentication state.
+ * Must be rendered inside a RequireStatus guard for authenticated users.
  *
  * @param items - The navbar links for this role. Each path must match a route defined in app.tsx.
  * @returns The navbar followed by the active child route.
  */
 const NavbarLayout = ({ items }: { items: NavbarItem[] }) => {
-  const [user, setUser] = useState({ firstName: '', lastName: '' });
+  const { user } = useAuth();
 
-  useEffect(() => {
-    getIdentityAfterSignIn()
-      .then(({ firstName, lastName }) => setUser({ firstName, lastName }))
-      .catch(() => undefined);
-  }, []);
+  if (!user) {
+    throw new Error('NavbarLayout requires an authenticated user');
+  }
 
   return (
     <>
