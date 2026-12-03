@@ -11,6 +11,33 @@ jest.mock('./parts/NavbarUser', () => ({
   default: () => <span>Signed-in user</span>,
 }));
 
+describe('Navbar items', () => {
+  it('calls onClick instead of navigating when an item has a click handler', () => {
+    const onClick = jest.fn();
+    render(
+      <ChakraProvider value={defaultSystem}>
+        <MemoryRouter initialEntries={['/other']}>
+          <Routes>
+            <Route
+              path="/other"
+              element={
+                <Navbar
+                  items={[{ label: 'Log In', path: '/login', onClick }]}
+                />
+              }
+            />
+            <Route path="/login" element={<p>Login page</p>} />
+          </Routes>
+        </MemoryRouter>
+      </ChakraProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Log In' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Login page')).toBeNull();
+  });
+});
+
 describe('Navbar logo', () => {
   it('navigates to the landing page when a logo destination is provided', async () => {
     render(

@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Flex } from '@chakra-ui/react';
+import AuthModal from '@components/authModal/AuthModal';
 import Navbar from '@components/navbar/Navbar';
 import NavbarLoginIcon from '@components/navbar/parts/NavbarLoginIcon';
 import { NavbarItem } from '@components/navbar/types';
@@ -9,12 +11,6 @@ import BuildingIcon from '@components/landing/parts/BuildingIcon';
 import { HeroButtonItem } from '@components/landing/types';
 import { Category } from '../../types';
 import heroImage from '../../assets/landing-hero.png';
-
-// TODO: Replace with variable in the future
-const NAVBAR_ITEMS: NavbarItem[] = [
-  { label: 'Resources', path: '/public-resources' },
-  { label: 'Log In', path: '/login', icon: <NavbarLoginIcon /> },
-];
 
 // TODO: Replace with variable in the future
 const HERO_HEADING = 'Find help near you';
@@ -37,6 +33,20 @@ const FOOTER_TEXT = 'Need help? Ask your Fenway health worker';
  * @returns The landing page.
  */
 const Landing = () => {
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+  // TODO: Replace with variable in the future
+  // "Log In" opens the login modal; its /login path is only the item's key, and the temporary login page still lives there.
+  const navbarItems: NavbarItem[] = [
+    { label: 'Resources', path: '/public-resources' },
+    {
+      label: 'Log In',
+      path: '/login',
+      icon: <NavbarLoginIcon />,
+      onClick: () => setIsLoginOpen(true),
+    },
+  ];
+
   const handleHeroButtonClick = () => {
     // TODO: implement in the future
   };
@@ -61,7 +71,7 @@ const Landing = () => {
 
   return (
     <Flex direction="column" className="landing">
-      <Navbar items={NAVBAR_ITEMS} logoTo="/" />
+      <Navbar items={navbarItems} logoTo="/" />
       <LandingHero
         heading={HERO_HEADING}
         description={HERO_DESCRIPTION}
@@ -69,6 +79,7 @@ const Landing = () => {
         buttons={heroButtons}
       />
       <LandingFooter text={FOOTER_TEXT} />
+      <AuthModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
     </Flex>
   );
 };
