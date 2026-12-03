@@ -10,6 +10,11 @@ export interface NavbarItem {
   path: string;
   /** Optional icon shown to the left of the label, e.g. the sign-in arrow on "Log In". */
   icon?: ReactNode;
+  /**
+   * When set, the item renders as a button that calls this instead of navigating. `path` is then only
+   * the item's key (and the fallback page), e.g. "Log In" opens the login modal and `/login` still works.
+   */
+  onClick?: () => void;
 }
 
 /**
