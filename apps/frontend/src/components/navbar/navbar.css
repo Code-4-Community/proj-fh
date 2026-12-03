@@ -101,9 +101,19 @@
   text-decoration: none;
 }
 
+.navbar-user-container {
+  position: relative;
+  min-width: 0;
+  max-width: var(--navbar-user-max-width);
+}
+
 .navbar-user {
   gap: var(--navbar-link-gap);
-  max-width: var(--navbar-user-max-width);
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .navbar-user-name {
@@ -118,6 +128,47 @@
   border-right: 1.5px solid currentColor;
   border-bottom: 1.5px solid currentColor;
   transform: rotate(45deg);
+}
+
+.navbar-user-menu,
+.navbar-user-error {
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  background: var(--color-surface);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 10%);
+  font-family: var(--font-family-base);
+  font-size: var(--navbar-font-size);
+}
+
+.navbar-user-menu {
+  min-width: 160px;
+  padding: 4px;
+  outline: none;
+}
+
+.navbar-user-menu-item {
+  padding: 10px 12px;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.navbar-user-menu-item[data-highlighted] {
+  background: var(--color-surface-subtle);
+}
+
+.navbar-user-menu-item[data-disabled] {
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+.navbar-user-error {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  margin: 0;
+  padding: 12px;
+  color: var(--color-danger);
 }
 
 .navbar-avatar {
