@@ -49,7 +49,11 @@ export class UserInvitationService {
       );
     }
 
-    const id = await this.saveDatabaseUser(dto, email, cognitoUsername);
+    const { id, createdAt } = await this.saveDatabaseUser(
+      dto,
+      email,
+      cognitoUsername,
+    );
 
     return {
       id,
@@ -57,6 +61,7 @@ export class UserInvitationService {
       firstName: dto.firstName,
       lastName: dto.lastName,
       role: dto.role,
+      createdAt,
       cognitoStatus: 'FORCE_CHANGE_PASSWORD',
     };
   }
@@ -98,23 +103,34 @@ export class UserInvitationService {
       return await this.cognito.createInvitedUser(email);
     } catch (err) {
       const info = awsErrorInfo(err);
-      this.logger.error({ msg: 'Cognito AdminCreateUser failed', email, ...info });
+      this.logger.error({
+        msg: 'Cognito AdminCreateUser failed',
+        email,
+        ...info,
+      });
 
       // AWS does not clearly document whether the user exists after a delivery
       // failure, so remove it if it does. Cleanup ignores "not found".
       if (info.errorName === 'CodeDeliveryFailureException') {
-        await this.cleanupCognitoUser(email, email, 'invitation email could not be delivered');
+        await this.cleanupCognitoUser(
+          email,
+          email,
+          'invitation email could not be delivered',
+        );
       }
       throw this.toCognitoCreateError(info.errorName);
     }
   }
 
-  /** Inserts the database row and returns its id. Rolls back Cognito on failure. */
+  /**
+   * Inserts the database row and returns its id and creation time.
+   * Rolls back Cognito on failure.
+   */
   private async saveDatabaseUser(
     dto: CreateUserDto,
     email: string,
     cognitoUsername: string,
-  ): Promise<number> {
+  ): Promise<{ id: number; createdAt: Date }> {
     try {
       const result = await this.repo.insert({
         email,
@@ -122,7 +138,12 @@ export class UserInvitationService {
         lastName: dto.lastName,
         status: dto.role,
       });
-      return (result.identifiers[0] as { id: number }).id;
+      // generatedMaps holds the values Postgres generated: the id and the createdAt default.
+      const generated = result.generatedMaps[0] as {
+        id: number;
+        createdAt: Date;
+      };
+      return { id: generated.id, createdAt: generated.createdAt };
     } catch (err) {
       this.logger.error({
         msg: 'Database save failed after the Cognito user was created',
@@ -130,7 +151,11 @@ export class UserInvitationService {
         cognitoUsername,
         errorMessage: (err as Error)?.message,
       });
-      await this.cleanupCognitoUser(cognitoUsername, email, 'database save failed');
+      await this.cleanupCognitoUser(
+        cognitoUsername,
+        email,
+        'database save failed',
+      );
       throw new InternalServerErrorException(
         'The user could not be saved, so their new Cognito account was deleted. Any invitation email they already received will not work. Try the invite again.',
       );
@@ -148,7 +173,12 @@ export class UserInvitationService {
   ): Promise<void> {
     try {
       await this.cognito.deleteUser(cognitoUsername);
-      this.logger.warn({ msg: 'Rolled back Cognito user', email, cognitoUsername, reason });
+      this.logger.warn({
+        msg: 'Rolled back Cognito user',
+        email,
+        cognitoUsername,
+        reason,
+      });
     } catch (err) {
       const info = awsErrorInfo(err);
       if (info.errorName === 'UserNotFoundException') {
@@ -169,7 +199,9 @@ export class UserInvitationService {
   private toCognitoCreateError(errorName: string | undefined): HttpException {
     switch (errorName) {
       case 'UsernameExistsException':
-        return new ConflictException('A user with this email already exists in Cognito.');
+        return new ConflictException(
+          'A user with this email already exists in Cognito.',
+        );
       case 'InvalidParameterException':
         return new BadRequestException('Cognito rejected the user details.');
       case 'LimitExceededException':
@@ -187,7 +219,9 @@ export class UserInvitationService {
           'Cognito could not deliver the invitation email. The user was not created.',
         );
       default:
-        return new InternalServerErrorException('Could not create the user in Cognito.');
+        return new InternalServerErrorException(
+          'Could not create the user in Cognito.',
+        );
     }
   }
 }

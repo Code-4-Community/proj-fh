@@ -168,6 +168,7 @@ export class UsersService {
       firstName: user.firstName,
       lastName: user.lastName,
       role: user.status as StaffRole,
+      createdAt: user.createdAt,
       onboardingStage: toOnboardingStage(
         this.cognitoStatusFor(user, statusesByEmail),
       ),
