@@ -13,7 +13,7 @@ import heroImage from '../../assets/landing-hero.png';
 // TODO: Replace with variable in the future
 const NAVBAR_ITEMS: NavbarItem[] = [
   { label: 'Resources', path: '/public-resources' },
-  { label: 'Log In', path: '/', icon: <NavbarLoginIcon /> },
+  { label: 'Log In', path: '/login', icon: <NavbarLoginIcon /> },
 ];
 
 // TODO: Replace with variable in the future
@@ -61,7 +61,7 @@ const Landing = () => {
 
   return (
     <Flex direction="column" className="landing">
-      <Navbar items={NAVBAR_ITEMS} />
+      <Navbar items={NAVBAR_ITEMS} logoTo="/" />
       <LandingHero
         heading={HERO_HEADING}
         description={HERO_DESCRIPTION}

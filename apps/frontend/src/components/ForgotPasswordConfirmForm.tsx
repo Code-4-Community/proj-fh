@@ -55,7 +55,7 @@ const ForgotPasswordConfirmForm = () => {
     setBusy(true);
     try {
       await confirmPasswordReset(email, code.trim(), newPassword);
-      navigate('/', { replace: true, state: { passwordReset: true } });
+      navigate('/login', { replace: true, state: { passwordReset: true } });
     } catch (cause) {
       setError(getPasswordResetErrorMessage(cause));
       setBusy(false);
@@ -136,7 +136,7 @@ const ForgotPasswordConfirmForm = () => {
         </button>
       </form>
       <p>
-        <Link to="/">Back to sign in</Link>
+        <Link to="/login">Back to sign in</Link>
       </p>
     </main>
   );

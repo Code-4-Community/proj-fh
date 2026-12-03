@@ -356,7 +356,7 @@ const PatientSignUpForm = () => {
           </button>
         </form>
         <p>
-          Already have an account? <Link to="/">Log in</Link> or{' '}
+          Already have an account? <Link to="/login">Log in</Link> or{' '}
           <Link to="/forgot-password">reset your password</Link>.
         </p>
       </>

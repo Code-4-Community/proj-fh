@@ -74,7 +74,7 @@ const renderMenu = () =>
             }
           />
           <Route path="/profile" element={<p>Profile page</p>} />
-          <Route path="/" element={<p>Login page</p>} />
+          <Route path="/login" element={<p>Login page</p>} />
         </Routes>
       </MemoryRouter>
     </ChakraProvider>,

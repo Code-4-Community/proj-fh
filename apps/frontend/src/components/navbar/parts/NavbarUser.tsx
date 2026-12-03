@@ -34,7 +34,7 @@ const NavbarUser = ({ firstName, lastName, to }: NavbarUserProps) => {
     try {
       await signOutUser();
       clear();
-      navigate('/', { replace: true });
+      navigate('/login', { replace: true });
     } catch {
       setError("Couldn't sign out. Please try again.");
     } finally {

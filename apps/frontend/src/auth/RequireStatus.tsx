@@ -42,7 +42,7 @@ export function RequireStatus({ allowed }: { allowed: Status[] }) {
       </p>
     );
   } else if (authState === 'unauthenticated') {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   } else if (authState === 'forbidden') {
     return <Forbidden />;
   }

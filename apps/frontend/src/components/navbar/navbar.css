@@ -31,6 +31,10 @@
   width: auto;
 }
 
+.navbar-logo-link {
+  display: flex;
+}
+
 .navbar-links {
   gap: var(--navbar-link-gap);
   flex: 1 0 auto;
@@ -88,6 +92,7 @@
 }
 
 .navbar-link:focus-visible,
+.navbar-logo-link:focus-visible,
 .navbar-user:focus-visible {
   outline: var(--navbar-focus-outline);
   outline-offset: var(--navbar-focus-offset);

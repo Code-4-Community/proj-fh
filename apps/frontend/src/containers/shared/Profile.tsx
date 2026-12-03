@@ -10,7 +10,7 @@ const Profile = () => {
   const handleLogout = async () => {
     await signOutUser();
     clear();
-    navigate('/', { replace: true });
+    navigate('/login', { replace: true });
   };
 
   return (

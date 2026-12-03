@@ -39,7 +39,7 @@ import Landing from '@containers/public/Landing';
  *
  * Public routes: Pages that don't require login, shown under the anonymous navbar (Resources, Log In)
  * 
- * Root route: Renders the main application container (Root component). This is necessary but the components may change
+ * Root route: Public landing page. The login page is available at /login.
  * Test route: Temporary test component that comes from Scaffolding
  * Success route: Temporary route that displays a success page, right now configured specifically for success in signing in.
  * Modal demo route: Unlinked page for trying the six Modal configurations
@@ -50,6 +50,11 @@ import Landing from '@containers/public/Landing';
 const router = createBrowserRouter([
   {
     path: '/',
+    element: <Landing />,
+    errorElement: <NotFound />,
+  },
+  {
+    path: '/login',
     element: <Root />,
     errorElement: <NotFound />,
   },

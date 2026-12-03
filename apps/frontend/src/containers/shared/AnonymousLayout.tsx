@@ -8,7 +8,7 @@ import '../page.css';
 /** Links shown in the anonymous (logged-out) navbar. Each path must match a route defined in app.tsx. */
 const ANONYMOUS_NAV_ITEMS: NavbarItem[] = [
   { label: 'Resources', path: '/public-resources' },
-  { label: 'Log In', path: '/', icon: <NavbarLoginIcon /> },
+  { label: 'Log In', path: '/login', icon: <NavbarLoginIcon /> },
 ];
 
 interface AnonymousLayoutProps {
@@ -28,7 +28,7 @@ interface AnonymousLayoutProps {
  */
 const AnonymousLayout = ({ children }: AnonymousLayoutProps) => (
   <>
-    <Navbar items={ANONYMOUS_NAV_ITEMS} />
+    <Navbar items={ANONYMOUS_NAV_ITEMS} logoTo="/" />
     <main className="page-content">{children ?? <Outlet />}</main>
   </>
 );
