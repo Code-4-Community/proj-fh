@@ -109,6 +109,9 @@ describe('PatientSignUpForm', () => {
       renderForm();
 
       expect(screen.queryByLabelText(/^Password/)).toBeNull();
+      expect(
+        screen.getByRole('link', { name: 'Log in' }).getAttribute('href'),
+      ).toBe('/login');
     });
 
     it('lists every missing field and sends nothing', () => {

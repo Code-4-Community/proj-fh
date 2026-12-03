@@ -15,11 +15,11 @@ const Success = () => {
 
   const handleSignOut = async () => {
     await signOutUser();
-    navigate('/', { replace: true });
+    navigate('/login', { replace: true });
   };
 
   if (!email) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   return (

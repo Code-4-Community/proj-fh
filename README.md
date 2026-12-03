@@ -200,7 +200,7 @@ docker run --rm -it \
   proj-fh-frontend
 ```
 
-Open your browser and navigate to http://localhost:4200/.
+Open your browser and navigate to http://localhost:4200/ for the landing page. Use its Log In link or visit http://localhost:4200/login to sign in.
 
 ### Faster frontend development (frontend on your machine, backend/database in containers)
 

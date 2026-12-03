@@ -6,7 +6,7 @@ export const PATIENT_HOME_PATH = '/patient-home';
 
 /**
  * The page a user is sent to right after signing in, based on their role.
- * Shared by the login page, the session check on `/` and the authentication modal so they stay in sync.
+ * Shared by the login page's session check and the authentication modal so they stay in sync.
  *
  * @param status The signed-in user's Status from the backend.
  * @returns The path to navigate to. Unknown statuses fall back to the temporary `/success` page.

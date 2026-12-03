@@ -31,6 +31,7 @@ import PatientSignUp from '@containers/auth/PatientSignUp';
 //TODO: Remove Stubbed Patient Landing
 import PatientLanding from '@containers/patient/PatientLanding';
 import { PATIENT_HOME_PATH } from './auth/homePath';
+import Landing from '@containers/public/Landing';
 
 /**
  * The main application component that sets up the router and provides it to the React application.
@@ -38,7 +39,7 @@ import { PATIENT_HOME_PATH } from './auth/homePath';
  *
  * Public routes: Pages that don't require login, shown under the anonymous navbar (Resources, Log In)
  * 
- * Root route: Renders the main application container (Root component). This is necessary but the components may change
+ * Root route: Public landing page. The login page is available at /login.
  * Test route: Temporary test component that comes from Scaffolding
  * Success route: Temporary route that displays a success page, right now configured specifically for success in signing in.
  * Modal demo route: Unlinked page for trying the six Modal configurations
@@ -49,6 +50,11 @@ import { PATIENT_HOME_PATH } from './auth/homePath';
 const router = createBrowserRouter([
   {
     path: '/',
+    element: <Landing />,
+    errorElement: <NotFound />,
+  },
+  {
+    path: '/login',
     element: <Root />,
     errorElement: <NotFound />,
   },
@@ -59,6 +65,10 @@ const router = createBrowserRouter([
   {
     path: '/modal-demo',
     element: <ModalDemo />,
+  },
+    {
+    path: '/landing',
+    element: <Landing />,
   },
   {
     element: <AnonymousLayout />,

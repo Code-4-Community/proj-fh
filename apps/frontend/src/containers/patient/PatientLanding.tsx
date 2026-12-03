@@ -1,5 +1,6 @@
 //TODO: Remove Stubbed Patient Landing
 import { useNavigate } from 'react-router-dom';
+import Navbar from '@components/navbar/Navbar';
 import { useAuth } from '../../auth/AuthProvider';
 import { signOutUser } from '../../auth/cognito';
 
@@ -16,19 +17,22 @@ const PatientLanding = () => {
   const handleSignOut = async () => {
     await signOutUser();
     clear();
-    navigate('/', { replace: true });
+    navigate('/login', { replace: true });
   };
 
   return (
-    <main>
-      <h1>Patient landing (stub)</h1>
-      <p>
-        Signed in as {user?.firstName} {user?.lastName} ({user?.email})
-      </p>
-      <button type="button" onClick={handleSignOut}>
-        Sign out
-      </button>
-    </main>
+    <>
+      <Navbar items={[]} logoTo="/" />
+      <main>
+        <h1>Patient landing (stub)</h1>
+        <p>
+          Signed in as {user?.firstName} {user?.lastName} ({user?.email})
+        </p>
+        <button type="button" onClick={handleSignOut}>
+          Sign out
+        </button>
+      </main>
+    </>
   );
 };
 
