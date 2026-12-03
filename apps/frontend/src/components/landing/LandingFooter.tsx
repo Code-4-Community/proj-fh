@@ -7,7 +7,7 @@ interface LandingFooterProps {
 }
 
 /**
- * The light gray strip at the bottom of the landing page.
+ * The strip at the bottom of the landing page.
  * It just shows the line of text it's given.
  *
  * @param props - The text to show in the footer.

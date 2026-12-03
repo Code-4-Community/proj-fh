@@ -144,7 +144,7 @@
 .landing-footer {
   box-sizing: border-box;
   padding: var(--landing-footer-padding-y) var(--landing-footer-padding-x);
-  background: var(--color-surface-subtle);
+  background: var(--color-surface);
 }
 
 .landing-footer-text {
