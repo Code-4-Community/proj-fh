@@ -27,7 +27,7 @@ export enum OnboardingStage {
  * - FORCE_CHANGE_PASSWORD: the account still has the temporary password from the
  *   invitation email, so the user is invited.
  * - CONFIRMED: the user has set their own password, so they are active.
- * - RESET_REQUIRED: an admin forced a password reset on an account that was
+ * - RESET_REQUIRED: a user requested password reset on an account that was
  *   already set up, so the user still counts as active.
  * - Anything else, or no Cognito account at all: no stage can be determined, so
  *   this returns null and the frontend shows no badge rather than a wrong one.
