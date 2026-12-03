@@ -31,6 +31,7 @@ import PatientSignUp from '@containers/auth/PatientSignUp';
 //TODO: Remove Stubbed Patient Landing
 import PatientLanding from '@containers/patient/PatientLanding';
 import { PATIENT_HOME_PATH } from './auth/homePath';
+import Landing from '@containers/public/Landing';
 
 /**
  * The main application component that sets up the router and provides it to the React application.
@@ -59,6 +60,10 @@ const router = createBrowserRouter([
   {
     path: '/modal-demo',
     element: <ModalDemo />,
+  },
+    {
+    path: '/landing',
+    element: <Landing />,
   },
   {
     element: <AnonymousLayout />,
