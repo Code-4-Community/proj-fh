@@ -17,7 +17,7 @@ const PatientLanding = () => {
   const handleSignOut = async () => {
     await signOutUser();
     clear();
-    navigate('/login', { replace: true });
+    navigate('/', { replace: true });
   };
 
   return (

@@ -74,7 +74,7 @@ const renderMenu = () =>
             }
           />
           <Route path="/profile" element={<p>Profile page</p>} />
-          <Route path="/login" element={<p>Login page</p>} />
+          <Route path="/" element={<p>Landing page</p>} />
         </Routes>
       </MemoryRouter>
     </ChakraProvider>,
@@ -98,13 +98,13 @@ describe('NavbarUser', () => {
     expect(await screen.findByText('Profile page')).not.toBeNull();
   });
 
-  it('signs out, clears authentication, and returns to login', async () => {
+  it('signs out, clears authentication, and returns to the landing page', async () => {
     mockSignOut.mockResolvedValue();
     renderMenu();
     await openMenu();
     await selectItem(await screen.findByRole('menuitem', { name: 'Sign out' }));
 
-    expect(await screen.findByText('Login page')).not.toBeNull();
+    expect(await screen.findByText('Landing page')).not.toBeNull();
     expect(mockSignOut).toHaveBeenCalledTimes(1);
     expect(clear).toHaveBeenCalledTimes(1);
   });
@@ -127,7 +127,7 @@ describe('NavbarUser', () => {
     expect(clear).not.toHaveBeenCalled();
 
     await act(async () => finishSignOut());
-    expect(await screen.findByText('Login page')).not.toBeNull();
+    expect(await screen.findByText('Landing page')).not.toBeNull();
     expect(mockSignOut).toHaveBeenCalledTimes(1);
   });
 
@@ -141,7 +141,7 @@ describe('NavbarUser', () => {
       "Couldn't sign out. Please try again.",
     );
     expect(clear).not.toHaveBeenCalled();
-    expect(screen.queryByText('Login page')).toBeNull();
+    expect(screen.queryByText('Landing page')).toBeNull();
 
     mockSignOut.mockResolvedValue();
     await openMenu();
@@ -150,6 +150,6 @@ describe('NavbarUser', () => {
       expect(screen.getByRole('menuitem', { name: 'Sign out' })).not.toBeNull(),
     );
     await selectItem(screen.getByRole('menuitem', { name: 'Sign out' }));
-    expect(await screen.findByText('Login page')).not.toBeNull();
+    expect(await screen.findByText('Landing page')).not.toBeNull();
   });
 });

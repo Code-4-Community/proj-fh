@@ -9,20 +9,19 @@ jest.mock('./AuthProvider', () => ({
 }));
 
 describe('RequireStatus', () => {
-  it('sends unauthenticated users to the login page', async () => {
+  it('sends unauthenticated users to the landing page', async () => {
     render(
       <MemoryRouter initialEntries={['/protected']}>
         <Routes>
           <Route element={<RequireStatus allowed={[Status.ADMIN]} />}>
             <Route path="/protected" element={<p>Protected</p>} />
           </Route>
-          <Route path="/login" element={<p>Login page</p>} />
           <Route path="/" element={<p>Landing page</p>} />
         </Routes>
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('Login page')).not.toBeNull();
+    expect(await screen.findByText('Landing page')).not.toBeNull();
     expect(screen.queryByText('Protected')).toBeNull();
   });
 });
