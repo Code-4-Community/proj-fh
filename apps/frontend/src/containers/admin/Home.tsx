@@ -231,6 +231,11 @@ const Home = () => {
   const pendingSubmissions = SHOW_EMPTY_DATA ? [] : FILLED_PENDING_SUBMISSIONS;
   const recentlyUpdated = SHOW_EMPTY_DATA ? [] : FILLED_RECENTLY_UPDATED;
 
+  const handleBulkImport = () => {
+  // TODO: implement in the future
+    setIsBulkImportNoticeOpen(true) // TODO: Remove
+  };
+
   const isEmpty =
     statCards.every(({ count }) => count === 0) &&
     pendingSubmissions.length === 0;
@@ -252,7 +257,7 @@ const Home = () => {
     {
       label: 'Bulk import resources',
       variant: 'outlined',
-      onClick: () => setIsBulkImportNoticeOpen(true), // TODO REMOVE
+      onClick: handleBulkImport
     },
   ];
 

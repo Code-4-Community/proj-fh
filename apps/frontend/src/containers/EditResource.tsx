@@ -33,15 +33,15 @@ const LANGUAGE_OPTIONS: FieldOption[] = [
 
 // TODO: Replace with variable in the future
 const FIELDS: FieldDefinition[] = [
-  { key: 'organizationName', label: 'Organization Name', inputType: 'text', column: 1, placeholder: '[value]' },
-  { key: 'programName', label: 'Program Name', inputType: 'text', column: 1, placeholder: '[value]' },
+  { key: 'organizationName', label: 'Organization Name', inputType: 'text', column: 1, placeholder: 'Enter organization name...' },
+  { key: 'programName', label: 'Program Name', inputType: 'text', column: 1, placeholder: 'Enter program name...' },
   { key: 'category', label: 'Category', inputType: 'select', column: 1, placeholder: 'Select an option', options: CATEGORY_OPTIONS },
-  { key: 'description', label: 'Description', inputType: 'textarea', column: 1, placeholder: '[1 sentence description]' },
-  { key: 'address', label: 'Address', inputType: 'text', column: 1, placeholder: '[value]' },
-  { key: 'phone', label: 'Phone', inputType: 'tel', column: 2, placeholder: '[value]' },
-  { key: 'email', label: 'Email', inputType: 'email', column: 2, placeholder: '[value]' },
-  { key: 'website', label: 'Website', inputType: 'text', column: 2, placeholder: '[value]' },
-  { key: 'eligibilityInfo', label: 'Eligibility Info', inputType: 'text', column: 2, placeholder: '[value]' },
+  { key: 'description', label: 'Description', inputType: 'textarea', column: 1, placeholder: 'Enter a one-sentence description...' },
+  { key: 'address', label: 'Address', inputType: 'text', column: 1, placeholder: 'Enter address...' },
+  { key: 'phone', label: 'Phone', inputType: 'tel', column: 2, placeholder: 'Enter phone number...' },
+  { key: 'email', label: 'Email', inputType: 'email', column: 2, placeholder: 'Enter email address...' },
+  { key: 'website', label: 'Website', inputType: 'text', column: 2, placeholder: 'Enter website URL...' },
+  { key: 'eligibilityInfo', label: 'Eligibility Info', inputType: 'text', column: 2, placeholder: 'Enter eligibility info...' },
   { key: 'languages', label: 'Languages', inputType: 'checkboxGroup', column: 2, options: LANGUAGE_OPTIONS, otherInput: { optionValue: 'other', key: 'otherLanguage', label: 'Other language', placeholder: 'Specify language' } },
 ];
 
