@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Flex, Grid } from '@chakra-ui/react';
+import Modal from '@components/modal/Modal';
 import EditResourceForm from '@components/editResource/EditResourceForm';
 import EditResourceHeader from '@components/editResource/EditResourceHeader';
 import NeedsChangesNotes from '@components/editResource/NeedsChangesNotes';
@@ -14,7 +15,7 @@ import {
   FormValues,
 } from '@components/editResource/types';
 import '@components/editResource/editResource.css';
-import { Category, CATEGORY_LABELS, Status } from '../types';
+import { Category, CATEGORY_LABELS, ResourceStatus, Status } from '../types';
 import { useAuth } from '../auth/AuthProvider';
 import { findStaffResource } from './staff/staffResources';
 
@@ -55,6 +56,25 @@ const RESOURCE_NAME = 'Resource Name';
 // TODO: Replace with variable in the future
 const NOT_FOUND_MESSAGE = "We couldn't find that resource.";
 
+/** The title and stage of each status action's confirmation popup. */
+interface StageChange {
+  title: string;
+  stage: string;
+}
+
+const REVERIFY_CHANGE: StageChange = {
+  title: 'Re-verify Resource?',
+  stage: ResourceStatus.PENDING_REVIEW,
+};
+const ARCHIVE_CHANGE: StageChange = {
+  title: 'Archive Resource?',
+  stage: ResourceStatus.ARCHIVED,
+};
+const DELETE_CHANGE: StageChange = {
+  title: 'Delete Resource?',
+  stage: 'Deleted',
+};
+
 /**
  * Page for viewing and editing a single resource. For now all data is hardcoded
  * and nothing is saved. This component owns the form state and passes everything
@@ -84,6 +104,8 @@ const EditResourceContent = () => {
       : INITIAL_VALUES,
   );
 
+  const [pendingChange, setPendingChange] = useState<StageChange | null>(null);
+
   /** Single change handler for every field, keyed by field key. */
   const handleChange: FieldChangeHandler = (key, value) =>
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -97,14 +119,12 @@ const EditResourceContent = () => {
   const handleCancel = () => {
     // TODO: implement in the future
   };
-  const handleReverify = () => {
+  const handleReverify = () => setPendingChange(REVERIFY_CHANGE);
+  const handleArchive = () => setPendingChange(ARCHIVE_CHANGE);
+  const handleDelete = () => setPendingChange(DELETE_CHANGE);
+  const handleConfirmStage = () => {
     // TODO: implement in the future
-  };
-  const handleArchive = () => {
-    // TODO: implement in the future
-  };
-  const handleDelete = () => {
-    // TODO: implement in the future
+    setPendingChange(null);
   };
 
   // TODO: Replace with variable in the future
@@ -168,6 +188,15 @@ const EditResourceContent = () => {
           )}
         </StatusPanel>
       </Grid>
+      <Modal
+        isOpen={pendingChange !== null}
+        title={pendingChange?.title ?? ''}
+        description={`Are you sure you would like to put this resource into ${pendingChange?.stage ?? ''}?`}
+        cancelLabel="Cancel"
+        confirmLabel="Confirm"
+        onConfirm={handleConfirmStage}
+        onCancel={() => setPendingChange(null)}
+      />
     </Flex>
   );
 };
