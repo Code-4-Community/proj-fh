@@ -17,13 +17,15 @@ jest.mock(
   { virtual: true },
 );
 
-const LoginPage = () => {
+const LandingPage = () => {
   const { state } = useLocation();
-  return <p>{state?.passwordReset ? 'Password reset complete' : 'Login'}</p>;
+  return (
+    <p>{state?.passwordReset ? 'Password reset complete' : 'Landing page'}</p>
+  );
 };
 
 describe('ForgotPasswordConfirmForm', () => {
-  it('returns to login with the reset confirmation after a successful reset', async () => {
+  it('returns to the landing page with the reset confirmation after a successful reset', async () => {
     jest.mocked(confirmPasswordReset).mockResolvedValue();
     render(
       <MemoryRouter initialEntries={['/forgot-password/confirm']}>
@@ -32,8 +34,7 @@ describe('ForgotPasswordConfirmForm', () => {
             path="/forgot-password/confirm"
             element={<ForgotPasswordConfirmForm />}
           />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/" element={<p>Landing page</p>} />
+          <Route path="/" element={<LandingPage />} />
         </Routes>
       </MemoryRouter>,
     );
