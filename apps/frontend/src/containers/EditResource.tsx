@@ -104,7 +104,13 @@ const EditResourceContent = () => {
       : INITIAL_VALUES,
   );
 
-  const [pendingChange, setPendingChange] = useState<StageChange | null>(null);
+  const [stageChange, setStageChange] = useState<StageChange>(REVERIFY_CHANGE);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const openStageChange = (change: StageChange) => {
+    setStageChange(change);
+    setIsModalOpen(true);
+  };
 
   /** Single change handler for every field, keyed by field key. */
   const handleChange: FieldChangeHandler = (key, value) =>
@@ -119,12 +125,21 @@ const EditResourceContent = () => {
   const handleCancel = () => {
     // TODO: implement in the future
   };
-  const handleReverify = () => setPendingChange(REVERIFY_CHANGE);
-  const handleArchive = () => setPendingChange(ARCHIVE_CHANGE);
-  const handleDelete = () => setPendingChange(DELETE_CHANGE);
+  const handleReverify = () => {
+    // TODO: implement in the future
+    openStageChange(REVERIFY_CHANGE);
+  };
+  const handleArchive = () => {
+    //TODO: implement in the future
+    openStageChange(ARCHIVE_CHANGE);
+  };
+  const handleDelete = () => {
+    //TODO: implement in the future
+    openStageChange(DELETE_CHANGE);
+  };
   const handleConfirmStage = () => {
     // TODO: implement in the future
-    setPendingChange(null);
+    setIsModalOpen(false);
   };
 
   // TODO: Replace with variable in the future
@@ -189,13 +204,13 @@ const EditResourceContent = () => {
         </StatusPanel>
       </Grid>
       <Modal
-        isOpen={pendingChange !== null}
-        title={pendingChange?.title ?? ''}
-        description={`Are you sure you would like to put this resource into ${pendingChange?.stage ?? ''}?`}
+        isOpen={isModalOpen}
+        title={stageChange.title}
+        description={`Are you sure you would like to put this resource into ${stageChange.stage}?`}
         cancelLabel="Cancel"
         confirmLabel="Confirm"
         onConfirm={handleConfirmStage}
-        onCancel={() => setPendingChange(null)}
+        onCancel={() => setIsModalOpen(false)}
       />
     </Flex>
   );
