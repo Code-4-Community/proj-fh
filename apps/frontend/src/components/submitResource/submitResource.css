@@ -41,6 +41,10 @@
   --submit-resource-grid-indicator-size: 20px;
   --submit-resource-grid-checked-border: 6px;
 
+  /* Rating scale (1-5 boxes) */
+  --submit-resource-rating-box-size: 24px;
+  --submit-resource-rating-gap: 20px;
+
   /* Icons */
   --submit-resource-icon-size: 16px;
   --submit-resource-upload-icon-size: 20px;
@@ -308,6 +312,46 @@
 
 .submit-resource-grid-indicator[data-state='checked'] {
   border: var(--submit-resource-grid-checked-border) solid var(--color-accent);
+}
+
+/* Rating scale: a row of numbered boxes, with what each end means underneath */
+
+.submit-resource-rating-scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--submit-resource-field-gap);
+  width: fit-content;
+}
+
+.submit-resource-rating {
+  gap: var(--submit-resource-rating-gap);
+}
+
+.submit-resource-rating-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--submit-resource-rating-box-size);
+  height: var(--submit-resource-rating-box-size);
+  border: 1px solid var(--color-text);
+  border-radius: var(--submit-resource-radius);
+  cursor: pointer;
+}
+
+.submit-resource-rating-option[data-state='checked'] {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+.submit-resource-rating-number {
+  font-size: var(--submit-resource-input-size);
+}
+
+.submit-resource-rating-labels {
+  gap: var(--submit-resource-rating-gap);
+  font-size: var(--submit-resource-small-size);
+  color: var(--color-text-muted);
 }
 
 /* Image upload */

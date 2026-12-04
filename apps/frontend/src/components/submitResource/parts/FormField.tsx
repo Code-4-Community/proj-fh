@@ -11,6 +11,8 @@ import DropDownSelectField from './DropDownSelectField';
 import MultipleSelectField from './MultipleSelectField';
 import SingleSelectField from './SingleSelectField';
 import YesNoUnsureField from './YesNoUnsureField';
+import DateField from './DateField';
+import RatingScaleField from './RatingScaleField';
 
 interface FormFieldProps {
   /** The field to render. */
@@ -53,6 +55,10 @@ const FormField = ({ field, value, error, onChange }: FormFieldProps) => {
           value={value as Partial<Record<string, YesNoUnsureAnswer>>}
         />
       );
+    case 'date':
+      return <DateField {...shared} value={value as string} />;
+    case 'ratingScale':
+      return <RatingScaleField {...shared} value={value as string} />;
     default: {
       // If a new inputType is added without a case above, this line stops compiling.
       const unhandled: never = field.inputType;
