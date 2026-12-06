@@ -1,19 +1,24 @@
+import { AxiosError } from 'axios';
 import { confirmSignIn, signIn } from 'aws-amplify/auth';
+import apiClient from '../api/apiClient';
 import {
   ALREADY_SIGNED_IN_MESSAGE,
   INVALID_VERIFICATION_CODE_MESSAGE,
+  VERIFY_EMAIL_INSTRUCTIONS,
   choosePatientPassword,
+  startPatientSignUp,
   verifyEmailCode,
-} from './signUpSteps';
+} from './patientSignUp';
 import {
   GENERIC_ERROR_MESSAGE,
   PASSWORD_REQUIREMENTS_MESSAGE,
   TOO_MANY_ATTEMPTS_MESSAGE,
-} from '../../auth/passwordReset';
+} from './passwordReset';
 
 /**
- * Unit tests for the Cognito steps of patient sign up in the modal. Amplify's Cognito calls are mocked at
- * the module boundary, so these run the real `auth/cognito.ts` wrappers and check exactly what reaches Cognito.
+ * Unit tests for the patient sign up flow. Amplify's Cognito calls and the backend API client are
+ * mocked at the module boundary, so these run the real `auth/cognito.ts` wrappers and check exactly
+ * what reaches Cognito and what reaches the backend.
  */
 
 jest.mock('aws-amplify/auth', () => ({
@@ -27,26 +32,113 @@ jest.mock('aws-amplify/auth', () => ({
   signOut: jest.fn(),
 }));
 
-jest.mock('../../auth/amplify', () => ({
+jest.mock('./amplify', () => ({
   isAmplifyConfigured: () => true,
+}));
+
+jest.mock('../api/apiClient', () => ({
+  __esModule: true,
+  default: { signUpPatient: jest.fn() },
 }));
 
 const mockSignIn = jest.mocked(signIn);
 const mockConfirmSignIn = jest.mocked(confirmSignIn);
+const mockSignUpPatient = jest.mocked(apiClient.signUpPatient);
 
 const EMAIL = 'pat@example.com';
 const CODE = 'Code-from-email1';
 const CHOSEN_PASSWORD = 'Chosen-password1!';
+const BACKEND_MESSAGE = 'If this email can be used for a new account...';
 
 /** An error shaped like the ones Amplify throws for Cognito failures. */
 const cognitoError = (name: string) =>
   Object.assign(new Error(`${name} from Cognito`), { name });
+
+/** An axios error carrying a backend response. */
+const backendError = (status: number, message?: unknown) =>
+  new AxiosError('Request failed', 'ERR_BAD_REQUEST', undefined, undefined, {
+    data: message === undefined ? {} : { message },
+    status,
+    statusText: '',
+    headers: {},
+    config: {} as never,
+  });
 
 const newPasswordChallenge = () =>
   mockSignIn.mockResolvedValue({
     isSignedIn: false,
     nextStep: { signInStep: 'CONFIRM_SIGN_IN_WITH_NEW_PASSWORD_REQUIRED' },
   } as Awaited<ReturnType<typeof signIn>>);
+
+describe('startPatientSignUp', () => {
+  afterEach(() => jest.clearAllMocks());
+
+  it('sends only the name and email to the backend and returns its message', async () => {
+    mockSignUpPatient.mockResolvedValue({ message: BACKEND_MESSAGE });
+
+    await expect(
+      startPatientSignUp({ firstName: 'Pat', lastName: 'Lee', email: EMAIL }),
+    ).resolves.toBe(BACKEND_MESSAGE);
+    expect(mockSignUpPatient).toHaveBeenCalledWith({
+      firstName: 'Pat',
+      lastName: 'Lee',
+      email: EMAIL,
+    });
+  });
+
+  it('never calls Cognito: the account is created by the backend', async () => {
+    mockSignUpPatient.mockResolvedValue({ message: BACKEND_MESSAGE });
+
+    await startPatientSignUp({
+      firstName: 'Pat',
+      lastName: 'Lee',
+      email: EMAIL,
+    });
+
+    expect(mockSignIn).not.toHaveBeenCalled();
+    expect(mockConfirmSignIn).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the standard instructions when the backend sends no message', async () => {
+    mockSignUpPatient.mockResolvedValue({} as { message: string });
+
+    await expect(
+      startPatientSignUp({ firstName: 'Pat', lastName: 'Lee', email: EMAIL }),
+    ).resolves.toBe(VERIFY_EMAIL_INSTRUCTIONS);
+  });
+
+  it.each([
+    [
+      400,
+      ['email must be a valid email address'],
+      'email must be a valid email address',
+    ],
+    [429, 'Too many sign ups right now.', 'Too many sign ups right now.'],
+    [
+      502,
+      'We could not send an email to that address.',
+      'We could not send an email to that address.',
+    ],
+    [500, undefined, GENERIC_ERROR_MESSAGE],
+  ])(
+    'shows a user-facing message for a %i response',
+    async (status, message, expected) => {
+      mockSignUpPatient.mockRejectedValue(backendError(status, message));
+
+      await expect(
+        startPatientSignUp({ firstName: 'Pat', lastName: 'Lee', email: EMAIL }),
+      ).rejects.toThrow(expected);
+    },
+  );
+
+  it('shows the generic message when the backend cannot be reached', async () => {
+    mockSignUpPatient.mockRejectedValue(new Error('Network Error'));
+
+    await expect(
+      startPatientSignUp({ firstName: 'Pat', lastName: 'Lee', email: EMAIL }),
+    ).rejects.toThrow(GENERIC_ERROR_MESSAGE);
+  });
+});
 
 const passwordSet = () =>
   mockConfirmSignIn.mockResolvedValue({
@@ -79,6 +171,14 @@ describe('verifyEmailCode', () => {
     await expect(verifyEmailCode(EMAIL, CODE)).resolves.toEqual({
       kind: 'SIGNED_IN',
     });
+  });
+
+  it('never sends the code to the backend', async () => {
+    newPasswordChallenge();
+
+    await verifyEmailCode(EMAIL, CODE);
+
+    expect(mockSignUpPatient).not.toHaveBeenCalled();
   });
 
   it.each(['NotAuthorizedException', 'UserNotFoundException'])(
@@ -138,6 +238,14 @@ describe('choosePatientPassword', () => {
       challengeResponse: CHOSEN_PASSWORD,
     });
     expect(mockSignIn).not.toHaveBeenCalled();
+  });
+
+  it('never sends the password to the backend', async () => {
+    passwordSet();
+
+    await choosePatientPassword(EMAIL, CODE, CHOSEN_PASSWORD);
+
+    expect(mockSignUpPatient).not.toHaveBeenCalled();
   });
 
   it.each(['NotAuthorizedException', 'SignInException'])(

@@ -12,7 +12,7 @@ import { useForgotPasswordContext } from '@containers/auth/forgotPassword';
 
 /**
  * Step 2 of the forgot-password flow: the user enters the emailed code and a new password.
- * On success they are sent to the login page; they are not signed in.
+ * On success they are sent to the landing page; they are not signed in.
  *
  * The email comes from the shared forgot-password state. If it is missing (e.g. after a page refresh)
  * the user is sent back to step 1. Codes and passwords are never logged or put in the URL.
@@ -136,7 +136,7 @@ const ForgotPasswordConfirmForm = () => {
         </button>
       </form>
       <p>
-        <Link to="/">Back to sign in</Link>
+        <Link to="/login">Back to sign in</Link>
       </p>
     </main>
   );

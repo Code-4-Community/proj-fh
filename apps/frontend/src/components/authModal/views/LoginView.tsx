@@ -64,7 +64,9 @@ const LoginView = ({
 
     setBusy(true);
     try {
-      const result = await signInWithEmailPassword(email.trim(), password);
+      const result = await signInWithEmailPassword(email.trim(), password, {
+        replaceExistingSession: true,
+      });
       if (result.kind === 'NEW_PASSWORD_REQUIRED') {
         onNewPasswordRequired();
         return;

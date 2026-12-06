@@ -29,19 +29,41 @@ export type SignInResult =
   { kind: 'SIGNED_IN' } | { kind: 'NEW_PASSWORD_REQUIRED' };
 
 /**
+ * True when Amplify refused to sign in because the browser already holds a Cognito session.
+ */
+const isAlreadyAuthenticatedError = (error: unknown): boolean =>
+  typeof error === 'object' &&
+  error !== null &&
+  'name' in error &&
+  (error as { name: unknown }).name === 'UserAlreadyAuthenticatedException';
+
+/**
  * Signs in a user with the provided email and password with AWS Cognito.
  *
  * @param email The user's email address.
  * @param password The user's password.
+ * @param options.replaceExistingSession When true and the browser already holds a Cognito session (for example a
+ * stale one left over from an earlier visit), that session is signed out and the sign-in is retried. Use it only
+ * where the person has just typed their own credentials, such as the Log In form.
  * @returns A promise that resolves to a SignInResult indicating the outcome of the sign-in attempt.
  * @throws An error if Amplify is not configured or if an unsupported sign-in step is required.
  */
 export const signInWithEmailPassword = async (
   email: string,
   password: string,
+  options: { replaceExistingSession?: boolean } = {},
 ): Promise<SignInResult> => {
   requireConfiguration();
-  const result = await signIn({ username: email, password });
+  let result;
+  try {
+    result = await signIn({ username: email, password });
+  } catch (cause) {
+    if (!options.replaceExistingSession || !isAlreadyAuthenticatedError(cause)) {
+      throw cause;
+    }
+    await signOut();
+    result = await signIn({ username: email, password });
+  }
 
   if (result.isSignedIn) {
     return { kind: 'SIGNED_IN' };

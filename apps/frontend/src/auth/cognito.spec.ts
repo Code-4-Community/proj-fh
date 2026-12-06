@@ -3,6 +3,7 @@ import {
   confirmSignIn,
   resetPassword,
   signIn,
+  signOut,
 } from 'aws-amplify/auth';
 import {
   completeNewPasswordChallenge,
@@ -107,5 +108,59 @@ describe('Cognito password reset', () => {
     await expect(
       confirmPasswordReset('person@example.com', '000000', 'New-password1!'),
     ).rejects.toBe(error);
+  });
+});
+
+describe('Cognito sign-in with an existing session', () => {
+  afterEach(() => jest.resetAllMocks());
+
+  const alreadySignedIn = () =>
+    Object.assign(new Error('There is already a signed in user.'), {
+      name: 'UserAlreadyAuthenticatedException',
+    });
+  const signedIn = {
+    isSignedIn: true,
+    nextStep: { signInStep: 'DONE' },
+  } as Awaited<ReturnType<typeof signIn>>;
+
+  it('rethrows the already-signed-in error by default', async () => {
+    jest.mocked(signIn).mockRejectedValue(alreadySignedIn());
+
+    await expect(
+      signInWithEmailPassword('person@example.com', 'secret'),
+    ).rejects.toThrow('There is already a signed in user.');
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it('signs out the old session and retries when asked to replace it', async () => {
+    jest
+      .mocked(signIn)
+      .mockRejectedValueOnce(alreadySignedIn())
+      .mockResolvedValueOnce(signedIn);
+
+    await expect(
+      signInWithEmailPassword('person@example.com', 'secret', {
+        replaceExistingSession: true,
+      }),
+    ).resolves.toEqual({ kind: 'SIGNED_IN' });
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(signIn).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not sign out for other sign-in errors', async () => {
+    jest
+      .mocked(signIn)
+      .mockRejectedValue(
+        Object.assign(new Error('Wrong password'), {
+          name: 'NotAuthorizedException',
+        }),
+      );
+
+    await expect(
+      signInWithEmailPassword('person@example.com', 'bad', {
+        replaceExistingSession: true,
+      }),
+    ).rejects.toThrow('Wrong password');
+    expect(signOut).not.toHaveBeenCalled();
   });
 });

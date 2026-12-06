@@ -10,23 +10,18 @@ import { hasErrors, validateEmail, validateRequired } from '../validation';
 
 interface SignUpViewProps extends AuthViewNavigation {
   /**
-   * Starts the patient sign up with the validated name and email, then the modal moves on to Verify Email.
-   * Left out until a sign up endpoint is connected, in which case the view says sign up is not available.
-   * May reject; the error is shown.
+   * Starts the patient sign up with the validated name and email (the modal sends them to the backend
+   * and moves on to Verify Email). May reject; the error is shown.
    */
-  onSignUp?: (values: SignUpValues) => Promise<void>;
+  onSignUp: (values: SignUpValues) => Promise<void>;
 }
-
-/** Shown when the form is valid but no `onSignUp` handler is connected. */
-export const SIGN_UP_UNAVAILABLE_MESSAGE =
-  'Patient sign up is not available yet. Please ask your Fenway Health worker for help.';
 
 /**
  * Sign Up view: first name, last name and email for a new patient account. Validates them on the
  * client and hands them to `onSignUp`, which moves on to the Verify Email view. The password is chosen
  * after the email is verified, on the Choose Your Password view.
  *
- * @param props - The navigation callback and the optional sign up handler.
+ * @param props - The navigation callback and the sign up handler.
  * @returns The sign up form.
  */
 const SignUpView = ({ onNavigate, onSignUp }: SignUpViewProps) => {
@@ -56,11 +51,6 @@ const SignUpView = ({ onNavigate, onSignUp }: SignUpViewProps) => {
     };
     setErrors(nextErrors);
     if (hasErrors(nextErrors)) return;
-
-    if (!onSignUp) {
-      setFormError(SIGN_UP_UNAVAILABLE_MESSAGE);
-      return;
-    }
 
     setBusy(true);
     try {

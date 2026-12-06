@@ -1,5 +1,8 @@
 import { FormEvent, useState } from 'react';
-import { verifyEmailCode } from '../signUpSteps';
+import {
+  startPatientSignUp,
+  verifyEmailCode,
+} from '../../../auth/patientSignUp';
 import AuthField from '../parts/AuthField';
 import AuthFooter from '../parts/AuthFooter';
 import AuthHeader from '../parts/AuthHeader';
@@ -14,8 +17,6 @@ interface SignUpVerifyViewProps extends AuthViewNavigation {
   signUp: SignUpValues;
   /** Instructions from the backend, identical for new and existing emails. */
   notice?: string;
-  /** Repeats the sign up request (the modal's `onSignUp`) so a fresh code is emailed. May reject. */
-  onResend: () => Promise<void>;
   /** Called with the code once Cognito accepts it and the patient needs to choose a password. */
   onVerified: (code: string) => void;
   /** Called if the code signed the patient straight in (their account already had a password). */
@@ -27,8 +28,8 @@ interface SignUpVerifyViewProps extends AuthViewNavigation {
  * emailed them, which signs them in to Cognito and proves they own the email. They then choose a password
  * on the next view.
  *
- * "Send a new code" repeats the sign up request through `onResend`, which should have Cognito email a fresh
- * code if the account is still unfinished. Nothing here differs based on whether the email already had an account.
+ * "Send a new code" repeats the sign up request; the backend has Cognito email a fresh code if the account
+ * is still unfinished. Nothing here differs based on whether the email already had an account.
  *
  * @param props - The sign up values, the instructions, and the callbacks for moving on.
  * @returns The verification form.
@@ -37,7 +38,6 @@ const SignUpVerifyView = ({
   signUp,
   notice: initialNotice,
   onNavigate,
-  onResend,
   onVerified,
   onSignedIn,
 }: SignUpVerifyViewProps) => {
@@ -86,7 +86,7 @@ const SignUpVerifyView = ({
     setFormError(undefined);
     setNotice(undefined);
     try {
-      await onResend();
+      await startPatientSignUp(signUp);
       setNotice('If this email can be used, a new verification code was sent.');
     } catch (cause) {
       setFormError(

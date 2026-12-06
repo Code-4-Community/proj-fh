@@ -13,6 +13,8 @@ interface NavbarProps {
    * (logged-out pages), which has no user section and right-aligns the links.
    */
   user?: NavbarUserInfo;
+  /** Optional destination for the logo. */
+  logoTo?: string;
 }
 
 /**
@@ -23,12 +25,12 @@ interface NavbarProps {
  * - Signed in: logo, links next to the logo, user section on the right.
  * - Anonymous: logo on the left, links on the right, no user section.
  *
- * @param props - The links to render and, when signed in, the user to show.
+ * @param props - The links, optional logo destination, and signed-in user.
  * @returns The rendered navbar.
  */
-const Navbar = ({ items, user }: NavbarProps) => (
+const Navbar = ({ items, user, logoTo }: NavbarProps) => (
   <Flex as="nav" align="center" className="navbar" aria-label="Main">
-    <NavbarLogo />
+    <NavbarLogo to={logoTo} />
     <Flex
       align="center"
       className={user ? 'navbar-links' : 'navbar-links navbar-links-end'}

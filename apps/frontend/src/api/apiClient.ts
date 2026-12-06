@@ -2,13 +2,22 @@ import axios, { type AxiosInstance } from 'axios';
 import { getIdToken } from '../auth/cognito';
 
 import { defaultBaseUrl } from './apiBaseUrl';
-import { Resource, Score, Tag, User } from '../types';
+import { PatientSignUpDetails, Resource, Score, Tag, User } from '../types';
 import { mapReviewStatus } from '../utils/mapReviewStatus';
 import {
   REVIEW_QUEUE_HIDDEN_STATUSES,
   type ReviewQueueResource,
   type ReviewQueueResourceResponse,
 } from '../components/reviewQueue/types';
+
+import {
+  type InviteStaffUserRequest,
+  type InviteStaffUserResponse,
+  type RemoveStaffUserResponse,
+  type StaffMemberResponse,
+  type StaffUser,
+} from '../components/manageStaff/types';
+import { mapOnboardingStage } from '../components/manageStaff/mapOnboardingStage';
 
 /**
  * Turns a resource from the API into the shape the review queue tables display.
@@ -51,6 +60,26 @@ export class ApiClient {
    */
   public async getCurrentIdentity(): Promise<User> {
     return this.get('/api/auth/me') as Promise<User>;
+  }
+
+  /**
+   * Starts a patient sign up (POST /api/sign-up/patient). Public: no token is needed.
+   *
+   * Only the name and email are sent. The patient's password is never part of this request; it goes
+   * straight from the browser to Cognito (see auth/patientSignUp.ts).
+   *
+   * @param details The patient's first name, last name and email.
+   * @returns The backend's generic message. It is the same whether or not the email already had an
+   * account, so it cannot be used to discover accounts.
+   */
+  public async signUpPatient(
+    details: PatientSignUpDetails,
+  ): Promise<{ message: string }> {
+    return this.post('/api/sign-up/patient', {
+      firstName: details.firstName,
+      lastName: details.lastName,
+      email: details.email,
+    }) as Promise<{ message: string }>;
   }
 
   /**
@@ -126,6 +155,26 @@ export class ApiClient {
   }
 
   /**
+   * Retrieves every admin and community staff user in the Staff Management
+   * table's display shape. The backend already sorts them by id, oldest first.
+   *
+   * @returns the staff users
+   */
+  public async getStaffUsers(): Promise<StaffUser[]> {
+    const members = (await this.get('/api/users')) as StaffMemberResponse[];
+    return members.map((member) => ({
+      id: member.id,
+      firstName: member.firstName,
+      lastName: member.lastName,
+      email: member.email,
+      role: member.role,
+      // createdAt arrives as an ISO string; formatDate needs a Date
+      dateAdded: new Date(member.createdAt),
+      status: mapOnboardingStage(member.onboardingStage),
+    }));
+  }
+
+  /**
    * Retrieves the resources the signed-in user has submitted, newest first, in the
    * review queue's display shape.
    *
@@ -144,6 +193,34 @@ export class ApiClient {
     )) as ReviewQueueResourceResponse[];
 
     return resources.map(toReviewQueueResource);
+  }
+
+  /*
+   * Invites a staff or admin user by email. The backend creates them in Cognito,
+   * which emails a temporary password, then saves them to the database.
+   *
+   * @param user the new user's email, first name, last name, and role
+   * @returns the created user, including their database ID
+   */
+  public async inviteStaffUser(
+    user: InviteStaffUserRequest,
+  ): Promise<InviteStaffUserResponse> {
+    return this.post('/api/users', user) as Promise<InviteStaffUserResponse>;
+  }
+
+  /**
+   * Removes a community staff user from Cognito and the database. The backend
+   * rejects admins with a 403, so callers should check the role first.
+   *
+   * @param userId the database ID of the user to remove
+   * @returns the removed user's status, name, and email
+   */
+  public async removeStaffUser(
+    userId: number,
+  ): Promise<RemoveStaffUserResponse> {
+    return this.delete(
+      `/api/users/${userId}`,
+    ) as Promise<RemoveStaffUserResponse>;
   }
 
   private async get(path: string): Promise<unknown> {

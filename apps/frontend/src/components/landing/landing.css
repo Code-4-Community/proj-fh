@@ -1,0 +1,157 @@
+/* The look of the landing page. Layout (direction, alignment, which part stretches)
+   lives on the Chakra components; this file is just how things look.
+   Most of these numbers were measured by eye from the Figma, so expect a few
+   small tweaks once we compare the page against the design. */
+.landing {
+  /* Hero */
+  --landing-hero-padding-top: 128px;
+  --landing-hero-padding-x: var(--page-padding-x);
+  --landing-hero-content-max-width: 572px;
+  --landing-hero-content-gap: 24px;
+  --landing-hero-text-color: var(--color-surface);
+  --landing-hero-overlay-color: #000;
+  --landing-hero-overlay-opacity: 0.45;
+
+  /* Hero heading */
+  --landing-hero-heading-size: 56px;
+  --landing-hero-heading-line-height: 1.2;
+
+  /* Hero description */
+  --landing-hero-description-size: 18px;
+  --landing-hero-description-line-height: 1.65;
+
+  /* Hero buttons */
+  --landing-hero-buttons-gap: 32px;
+  --landing-hero-buttons-margin-top: 24px;
+  --landing-hero-button-height: 44px;
+  --landing-hero-button-padding-x: 20px;
+  --landing-hero-button-icon-gap: 10px;
+  --landing-hero-button-radius: 4px;
+  --landing-hero-button-font-size: 16px;
+  --landing-hero-button-hover-opacity: 0.85;
+  --landing-icon-size: 20px;
+
+  /* Footer */
+  --landing-footer-padding-y: 20px;
+  --landing-footer-padding-x: var(--page-padding-x);
+  --landing-footer-font-size: 18px;
+  --landing-footer-line-height: 30px;
+
+  /* Keyboard focus ring. White, since the buttons sit on a dark photo. */
+  --landing-focus-outline: 2px solid var(--color-surface);
+  --landing-focus-offset: 3px;
+
+  box-sizing: border-box;
+  min-width: var(--page-min-width);
+  min-height: 100vh;
+  font-family: var(--font-family-base);
+}
+
+/* The hero stacks three layers: the photo at the back, the dark overlay on top of it,
+   and the text in front. The photo and overlay stretch to cover the whole hero. */
+.landing-hero {
+  position: relative;
+  overflow: hidden;
+  padding: var(--landing-hero-padding-top) var(--landing-hero-padding-x);
+  color: var(--landing-hero-text-color);
+}
+
+.landing-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.landing-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--landing-hero-overlay-color);
+  opacity: var(--landing-hero-overlay-opacity);
+}
+
+.landing-hero-content {
+  position: relative;
+  max-width: var(--landing-hero-content-max-width);
+  gap: var(--landing-hero-content-gap);
+}
+
+.landing-hero-heading {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--landing-hero-heading-size);
+  line-height: var(--landing-hero-heading-line-height);
+  color: inherit;
+}
+
+.landing-hero-description {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--landing-hero-description-size);
+  line-height: var(--landing-hero-description-line-height);
+  color: inherit;
+}
+
+.landing-hero-buttons {
+  gap: var(--landing-hero-buttons-gap);
+  margin-top: var(--landing-hero-buttons-margin-top);
+}
+
+.landing-hero-button {
+  box-sizing: border-box;
+  height: var(--landing-hero-button-height);
+  padding: 0 var(--landing-hero-button-padding-x);
+  gap: var(--landing-hero-button-icon-gap);
+  border: none;
+  border-radius: var(--landing-hero-button-radius);
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--landing-hero-button-font-size);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.landing-hero-button:hover {
+  opacity: var(--landing-hero-button-hover-opacity);
+}
+
+.landing-hero-button:focus-visible {
+  outline: var(--landing-focus-outline);
+  outline-offset: var(--landing-focus-offset);
+}
+
+/* The blue button */
+.landing-hero-button-filled-primary {
+  background: var(--color-accent);
+  color: var(--color-surface);
+}
+
+/* The white button */
+.landing-hero-button-filled-light {
+  background: var(--color-surface-subtle);
+  color: var(--color-text-body);
+}
+
+.landing-icon {
+  width: var(--landing-icon-size);
+  height: var(--landing-icon-size);
+  flex-shrink: 0;
+}
+
+.landing-footer {
+  box-sizing: border-box;
+  padding: var(--landing-footer-padding-y) var(--landing-footer-padding-x);
+  background: var(--color-surface);
+}
+
+.landing-footer-text {
+  margin: 0;
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-regular);
+  font-size: var(--landing-footer-font-size);
+  line-height: var(--landing-footer-line-height);
+  color: var(--color-text-body);
+}
