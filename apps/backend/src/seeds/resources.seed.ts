@@ -2,7 +2,6 @@ import { EntityManager } from 'typeorm';
 import { Resource } from '../resources/resources.entity';
 import {
   Category,
-  County,
   PublicField,
   Recommendation,
   ResponseTime,
@@ -105,14 +104,12 @@ interface CategoryTemplate {
 }
 
 /**
- * A sample address. The street is made up; the ZIP code is real and paired
- * with its correct county so county and ZIP filters behave correctly.
+ * A sample address. The street is made up and the ZIP code is real.
  */
 interface SampleLocation {
   street: string;
   city: string;
   zipCode: string;
-  county: County;
 }
 
 /**
@@ -272,37 +269,31 @@ const LOCATIONS: SampleLocation[] = [
     street: 'Harbor View Ave',
     city: 'Boston',
     zipCode: '02115',
-    county: County.SUFFOLK,
   },
   {
     street: 'Maple Grove St',
     city: 'Cambridge',
     zipCode: '02139',
-    county: County.MIDDLESEX,
   },
   {
     street: 'Elm Hollow Rd',
     city: 'Quincy',
     zipCode: '02169',
-    county: County.NORFOLK,
   },
   {
     street: 'Lantern Way',
     city: 'Lawrence',
     zipCode: '01843',
-    county: County.ESSEX,
   },
   {
     street: 'Birch Line Dr',
     city: 'Worcester',
     zipCode: '01608',
-    county: County.WORCESTER,
   },
   {
     street: 'Cedar Point Ln',
     city: 'Brockton',
     zipCode: '02301',
-    county: County.PLYMOUTH,
   },
 ];
 
@@ -452,7 +443,6 @@ function buildResource(
     program_name: `${template.label} Program ${profile.label} ${slot.numberInGroup}`,
     category: slot.category,
     address: `${100 + slot.index} ${location.street}, ${location.city}, MA ${location.zipCode}`,
-    county: location.county,
     zip_code: location.zipCode,
     phone: `(617) 555-${String(100 + slot.index).padStart(4, '0')}`,
     email,

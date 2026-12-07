@@ -15,6 +15,7 @@ import {
   FormValues,
 } from '@components/editResource/types';
 import '@components/editResource/editResource.css';
+import '@components/statusBadge/statusBadge.css';
 import { Category, CATEGORY_LABELS, ResourceStatus, Status } from '../types';
 import { useAuth } from '../auth/AuthProvider';
 import { findStaffResource } from './staff/staffResources';

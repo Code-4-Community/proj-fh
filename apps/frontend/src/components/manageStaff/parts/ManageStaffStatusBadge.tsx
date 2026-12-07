@@ -1,23 +1,14 @@
-import { Badge } from '@chakra-ui/react';
-import {
-  ManageStaffStatusBadgeProps,
-  STAFF_STATUS_BADGE_VARIANT,
-} from '../types';
+import StatusBadge from '../../statusBadge/StatusBadge';
+import { ManageStaffStatusBadgeProps, STAFF_STATUS_BADGE_TONE } from '../types';
 
 /**
- * A staff user's status, shown as a badge styled by the variant mapped to that status.
- * Display only, not clickable. `unstyled` leaves styling to manageStaff.css.
+ * A staff user's status, shown as the shared status badge in the color mapped to that status.
  *
  * @param props - The status to display.
  * @returns The badge element.
  */
 const ManageStaffStatusBadge = ({ status }: ManageStaffStatusBadgeProps) => (
-  <Badge
-    unstyled
-    className={`manage-staff-badge manage-staff-badge-${STAFF_STATUS_BADGE_VARIANT[status]}`}
-  >
-    {status}
-  </Badge>
+  <StatusBadge label={status} tone={STAFF_STATUS_BADGE_TONE[status]} />
 );
 
 export default ManageStaffStatusBadge;

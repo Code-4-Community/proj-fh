@@ -1,6 +1,5 @@
 import {
   Category,
-  County,
   PublicField,
   Recommendation,
   ResponseTime,
@@ -34,8 +33,6 @@ export interface CreateResourceDto {
   /** Exactly one. E.g. Category.FOOD_ACCESS */
   category: Category;
   address?: string;
-  /** E.g. County.SUFFOLK */
-  county: County;
   /** 5-digit or ZIP+4 format. E.g. '02115', '02115-1234' */
   zip_code: string;
   phone?: string;

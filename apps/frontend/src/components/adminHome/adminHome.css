@@ -9,7 +9,6 @@
   --admin-home-color-blue: #204c73;
   --admin-home-color-purple: #763f97;
   --admin-home-color-gray: #717073;
-  --admin-home-badge-border-strength: 40%;
   --admin-home-section-gap: 24px;
   --admin-home-heading-gap: 8px;
   --admin-home-card-gap: 16px;
@@ -62,7 +61,6 @@
 .admin-home-table-cell,
 .admin-home-table-empty,
 .admin-home-category,
-.admin-home-badge,
 .admin-home-button,
 .admin-home-recent-name,
 .admin-home-recent-date,
@@ -266,9 +264,8 @@
   color: var(--color-text-placeholder);
 }
 
-/* Category chip and status badge. Transparent border keeps every variant the same size */
-.admin-home-category,
-.admin-home-badge {
+/* Category chip. Transparent border keeps every variant the same size */
+.admin-home-category {
   display: inline-block;
   padding: var(--admin-home-badge-padding);
   border: var(--admin-home-border-width) solid transparent;
@@ -289,43 +286,6 @@
 
 .admin-home-category-purple {
   color: var(--admin-home-color-purple);
-}
-
-/* Status badges are outlined in their status's color */
-.admin-home-badge {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-}
-
-.admin-home-badge-orange {
-  border-color: color-mix(
-    in srgb,
-    var(--admin-home-color-orange) var(--admin-home-badge-border-strength),
-    transparent
-  );
-  color: var(--admin-home-color-orange);
-}
-
-.admin-home-badge-red {
-  border-color: color-mix(
-    in srgb,
-    var(--admin-home-color-red) var(--admin-home-badge-border-strength),
-    transparent
-  );
-  color: var(--admin-home-color-red);
-}
-
-.admin-home-badge-green {
-  border-color: color-mix(
-    in srgb,
-    var(--admin-home-color-green) var(--admin-home-badge-border-strength),
-    transparent
-  );
-  color: var(--admin-home-color-green);
-}
-
-.admin-home-badge-neutral {
-  color: var(--admin-home-color-gray);
 }
 
 /* Buttons, shared by Quick actions and the empty-state card */

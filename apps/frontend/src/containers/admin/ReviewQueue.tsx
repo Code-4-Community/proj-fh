@@ -11,6 +11,7 @@ import ReviewQueueHeader from '../../components/reviewQueue/parts/ReviewQueueHea
 import { filterReviewQueueResources } from '../../components/reviewQueue/filterReviewQueueResources';
 import apiClient from '../../api/apiClient';
 import '../../components/reviewQueue/reviewQueue.css';
+import '../../components/statusBadge/statusBadge.css';
 
 // TODO: Replace with variable in the future
 const TITLE = 'Review Queue';

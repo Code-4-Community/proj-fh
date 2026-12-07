@@ -16,6 +16,7 @@ import {
 import { ReviewQueueResource } from '../../components/reviewQueue/types';
 import { Category, ResourceStatus } from '../../types';
 import '../../components/adminHome/adminHome.css';
+import '../../components/statusBadge/statusBadge.css';
 
 /**
  * Switches the hardcoded data between the two designs. Set to true to see the

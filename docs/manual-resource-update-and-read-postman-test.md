@@ -57,11 +57,11 @@ POST http://localhost:3000/api/resources/find
 | # | Body | Expected |
 |---|---|---|
 | 1.1 | `{ "organization_name": "Postman Test Food Pantry" }` | `200` with every resource of that exact name |
-| 1.2 | `{ "county": "Suffolk", "category": "food_access" }` | `200`; only resources matching **both** fields |
+| 1.2 | `{ "zip_code": "02118", "category": "food_access" }` | `200`; only resources matching **both** fields |
 | 1.3 | `{ "tags": [1, 15] }` | `200`; resources whose `tags` contain both `1` and `15` (extra tags are fine, order does not matter) |
 | 1.4 | `{ "public_fields": ["website"] }` | `200`; resources whose `public_fields` contain `website` |
 | 1.5 | `{ "organization_name": "No Such Organization" }` | `404`, `No resources found matching the given fields.` |
-| 1.6 | `{ "county": "Atlantis" }` | `400`, `Invalid county (received "Atlantis"): must be a valid Massachusetts county.` |
+| 1.6 | `{ "zip_code": "2118" }` | `400`, `Invalid zip_code (received "2118"): must be a 5-digit or ZIP+4 code.` |
 | 1.7 | `{ "overall_rating": 5 }` | `200` with the resources whose score has `overall_rating` 5, or `404` if no score has that rating (the rating lives on the score and is matched through it) |
 | 1.8 | `{ "program_name": null }` | `400`, `Fields can't be null when searching: program_name.` |
 | 1.9 | `[1]` (an array instead of an object) | `400`, `The request body must be an object of resource fields.` |

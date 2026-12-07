@@ -19,7 +19,6 @@
   --review-queue-control-padding-x: 12px;
   --review-queue-row-height: 44px;
   --review-queue-cell-padding-x: 12px;
-  --review-queue-badge-padding: 4px 8px;
   --review-queue-col-id-width: 8%;
   --review-queue-col-name-width: 34%;
   --review-queue-col-category-width: 13%;
@@ -53,8 +52,7 @@
 .review-queue-table-column-header,
 .review-queue-table-cell,
 .review-queue-table-empty,
-.review-queue-message,
-.review-queue-badge {
+.review-queue-message {
   font-family: var(--font-family-base);
   font-weight: var(--font-weight-regular);
   font-style: var(--font-style-normal);
@@ -201,30 +199,6 @@
 .review-queue-table-empty {
   text-align: center;
   color: var(--color-text-placeholder);
-}
-
-/* Transparent border keeps both badge variants the same size */
-.review-queue-badge {
-  display: inline-block;
-  padding: var(--review-queue-badge-padding);
-  border: var(--review-queue-border-width) solid transparent;
-  border-radius: var(--review-queue-radius);
-  color: var(--color-text-body);
-  white-space: nowrap;
-}
-
-.review-queue-badge-filled-light {
-  background: var(--color-surface-subtle);
-}
-
-.review-queue-badge-filled-dark {
-  background: var(--color-text);
-  color: var(--color-surface);
-}
-
-.review-queue-badge-outlined {
-  border-color: var(--color-border);
-  background: var(--color-surface);
 }
 
 /* Pencil link in the Action column */

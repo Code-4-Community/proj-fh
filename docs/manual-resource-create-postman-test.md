@@ -155,7 +155,6 @@ Choose **Body → raw → JSON** and send:
   "program_name": "Postman Test Weekly Pantry",
   "category": "food_access",
   "address": "123 Test Street, Boston, MA 02118",
-  "county": "Suffolk",
   "zip_code": "02118",
   "phone": "(617) 555-0100",
   "email": "postman-test@example.org",
@@ -205,7 +204,6 @@ timestamps will vary. The important parts should look like:
   "program_name": "Postman Test Weekly Pantry",
   "category": "food_access",
   "address": "123 Test Street, Boston, MA 02118",
-  "county": "Suffolk",
   "zip_code": "02118",
   "phone": "(617) 555-0100",
   "email": "postman-test@example.org",
@@ -264,7 +262,6 @@ organization_name   | Postman Test Food Pantry
 program_name        | Postman Test Weekly Pantry
 category            | food_access
 address             | 123 Test Street, Boston, MA 02118
-county              | Suffolk
 zip_code            | 02118
 phone               | (617) 555-0100
 email               | postman-test@example.org

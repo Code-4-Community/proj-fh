@@ -56,7 +56,6 @@ and this **base body**. Each test says which fields to change:
   "program_name": "Postman Negative Test Program",
   "category": "food_access",
   "address": "123 Test Street, Boston, MA 02118",
-  "county": "Suffolk",
   "zip_code": "02118",
   "phone": "(617) 555-0100",
   "email": "postman-negative-test@example.org",
@@ -92,7 +91,7 @@ Errors from the backend have this shape; only `message` differs:
 
 ```json
 {
-  "message": "Invalid county (received \"Atlantis\"): must be a valid Massachusetts county.",
+  "message": "Invalid zip_code (received \"2118\"): must be a 5-digit or ZIP+4 code.",
   "error": "Bad Request",
   "statusCode": 400
 }
@@ -118,17 +117,16 @@ unchanged baseline counts.
 
 | # | Change | Expected `message` |
 |---|---|---|
-| 3.1 | `"county": "Atlantis"` | `Invalid county (received "Atlantis"): must be a valid Massachusetts county.` |
-| 3.2 | `"zip_code": "2118"` | `Invalid zip_code (received "2118"): must be a 5-digit or ZIP+4 code.` |
-| 3.3 | `"responsiveness": 6` | `Invalid responsiveness (received 6): must be an integer from 1 to 5.` |
-| 3.4 | `"overall_rating": 6` | `Invalid overall_rating (received 6): must be an integer from 1 to 5.` |
-| 3.5 | Delete the `staff_contact_name` line | `Invalid staff_contact_name (missing): required and must be at most 255 characters.` |
-| 3.6 | `"public_fields": ["website", "fax"]` | `Invalid public_fields (received ["website","fax"]): must be a list of: website, phone, email, address.` |
-| 3.7 | `"category": "transport"` | `Invalid category (received "transport"): must be one of: food_access, housing, other.` |
-| 3.8 | `"email": "not-an-email"` | `Invalid email (received "not-an-email"): must be a valid email address.` |
-| 3.9 | `"last_verified_date": "2025-13-40"` | `Invalid last_verified_date (received "2025-13-40"): must be a valid date, e.g. 2026-10-05.` |
-| 3.10 | `"can_refer_directly": "yes"` | `Invalid can_refer_directly (received "yes"): must be true or false.` |
-| 3.11 | `"tags": "1,15"` | `Invalid tags (received "1,15"): must be a list of integer tag IDs.` |
+| 3.1 | `"zip_code": "2118"` | `Invalid zip_code (received "2118"): must be a 5-digit or ZIP+4 code.`|
+| 3.2 | `"responsiveness": 6` | `Invalid responsiveness (received 6): must be an integer from 1 to 5.`|
+| 3.3 | `"overall_rating": 6` | `Invalid overall_rating (received 6): must be an integer from 1 to 5.`|
+| 3.4 | Delete the `staff_contact_name` line | `Invalid staff_contact_name (missing): required and must be at most 255 characters.`|
+| 3.5 | `"public_fields": ["website", "fax"]` | `Invalid public_fields (received ["website","fax"]): must be a list of: website, phone, email, address.`|
+| 3.6 | `"category": "transport"` | `Invalid category (received "transport"): must be one of: food_access, housing, other.`|
+| 3.7 | `"email": "not-an-email"` | `Invalid email (received "not-an-email"): must be a valid email address.`|
+| 3.8 | `"last_verified_date": "2025-13-40"` | `Invalid last_verified_date (received "2025-13-40"): must be a valid date, e.g. 2026-10-05.`|
+| 3.9 | `"can_refer_directly": "yes"` | `Invalid can_refer_directly (received "yes"): must be true or false.`|
+| 3.10 | `"tags": "1,15"` | `Invalid tags (received "1,15"): must be a list of integer tag IDs.` |
 
 ## 4. Tag rules
 
@@ -289,7 +287,6 @@ Send only the fields that are required, with no optional fields at all. Use a
   "organization_name": "Postman Minimal Test",
   "program_name": "Postman Minimal Program",
   "category": "food_access",
-  "county": "Suffolk",
   "zip_code": "02118",
   "last_verified_date": "2025-01-15",
   "outreach_date": "2025-01-14",
@@ -332,7 +329,6 @@ organization_name         | Postman Minimal Test
 program_name              | Postman Minimal Program
 category                  | food_access
 address                   |
-county                    | Suffolk
 zip_code                  | 02118
 phone                     |
 email                     |

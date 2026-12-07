@@ -16,7 +16,6 @@ import { ScoreService } from '../score/score.service';
 import { UsersService } from '../users/users.service';
 import {
   Category,
-  County,
   Recommendation,
   ResponseTime,
   ReviewStatus,
@@ -34,7 +33,6 @@ const makeResource = (id: number): Resource =>
     organization_name: `Organization ${id}`,
     program_name: `Program ${id}`,
     category: Category.FOOD_ACCESS,
-    county: County.SUFFOLK,
     zip_code: '02115',
     last_verified_date: new Date('2026-01-15'),
     review_status: ReviewStatus.PENDING_REVIEW,
@@ -64,7 +62,6 @@ describe('ResourcesController', () => {
     organization_name: 'Pine Street Inn',
     program_name: 'Housing Support',
     category: Category.HOUSING,
-    county: County.SUFFOLK,
     zip_code: '02118',
     last_verified_date: '2026-10-05',
     outreach_date: '2026-10-01',
@@ -352,7 +349,6 @@ describe('ResourcesController', () => {
     it('retrieves resources matching query', async () => {
       const query: FindResourceQueryDto = {
         category: Category.FOOD_ACCESS,
-        county: County.SUFFOLK,
       };
       const found = [makeResource(1), makeResource(2)];
       const find = jest.spyOn(service, 'find').mockResolvedValue(found);

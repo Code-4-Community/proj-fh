@@ -2,7 +2,7 @@ import { Badge, Table } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
 import { formatDate } from '../../../utils/formatDate';
 import { CATEGORY_LABEL } from '../../reviewQueue/types';
-import AdminHomeStatusBadge from './AdminHomeStatusBadge';
+import ResourceStatusBadge from '../../statusBadge/ResourceStatusBadge';
 import { CATEGORY_CHIP_TONE, PendingSubmissionRowProps } from '../types';
 
 /**
@@ -41,7 +41,7 @@ const PendingSubmissionRow = ({ submission }: PendingSubmissionRowProps) => {
         {formatDate(dateSubmitted)}
       </Table.Cell>
       <Table.Cell className="admin-home-table-cell">
-        <AdminHomeStatusBadge status={status} />
+        <ResourceStatusBadge status={status} />
       </Table.Cell>
     </Table.Row>
   );

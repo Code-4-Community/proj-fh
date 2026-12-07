@@ -1,0 +1,60 @@
+/* Shared status badge. Badges are outlined in their tone's color with bold text.
+   Values are measured from the Admin Home design reference. */
+.status-badge {
+  --status-badge-color-orange: #f05a2d;
+  --status-badge-color-red: #c9252c;
+  --status-badge-color-green: #6fa334;
+  --status-badge-color-gray: #717073;
+  --status-badge-border-strength: 40%;
+  --status-badge-padding: 4px 8px;
+  --status-badge-font-size: 12px;
+  --status-badge-border-width: 1px;
+  --status-badge-radius: 4px;
+
+  display: inline-block;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--status-badge-padding);
+  border: var(--status-badge-border-width) solid var(--color-border);
+  border-radius: var(--status-badge-radius);
+  background: var(--color-surface);
+  font-family: var(--font-family-base);
+  font-weight: var(--font-weight-bold);
+  font-style: var(--font-style-normal);
+  font-size: var(--status-badge-font-size);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-none);
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.status-badge-orange {
+  border-color: color-mix(
+    in srgb,
+    var(--status-badge-color-orange) var(--status-badge-border-strength),
+    transparent
+  );
+  color: var(--status-badge-color-orange);
+}
+
+.status-badge-red {
+  border-color: color-mix(
+    in srgb,
+    var(--status-badge-color-red) var(--status-badge-border-strength),
+    transparent
+  );
+  color: var(--status-badge-color-red);
+}
+
+.status-badge-green {
+  border-color: color-mix(
+    in srgb,
+    var(--status-badge-color-green) var(--status-badge-border-strength),
+    transparent
+  );
+  color: var(--status-badge-color-green);
+}
+
+.status-badge-neutral {
+  color: var(--status-badge-color-gray);
+}
