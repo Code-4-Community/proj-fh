@@ -12,35 +12,6 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 };
 
 /**
- * CSS variant of the status badge, named by appearance rather than the status itself.
- */
-export type ResourceStatusBadgeVariant = 'filled-light' | 'outlined' | 'filled-dark';
-
-/**
- * Text shown in the status badge when the backend sends a status the frontend doesn't recognize.
- */
-export const UNKNOWN_STATUS_LABEL = 'Unknown';
-
-/**
- * Badge variant for a status the frontend doesn't recognize.
- */
-export const UNKNOWN_STATUS_BADGE_VARIANT: ResourceStatusBadgeVariant = 'outlined';
-
-/**
- * Badge variant for each resource status. Change a status's look here.
- */
-export const RESOURCE_STATUS_BADGE_VARIANT: Record<
-  ResourceStatus,
-  ResourceStatusBadgeVariant
-> = {
-  [ResourceStatus.PENDING_REVIEW]: 'filled-light',
-  [ResourceStatus.APPROVED_PUBLISHED]: 'filled-light',
-  [ResourceStatus.NEEDS_CHANGES]: 'outlined',
-  [ResourceStatus.REJECTED]: 'filled-dark',
-  [ResourceStatus.ARCHIVED]: 'outlined',
-};
-
-/**
  * One option in a filter dropdown.
  */
 export interface FilterOption<T extends string> {
@@ -234,12 +205,4 @@ export interface ReviewQueueAddMenuProps {
   label: string;
   /** Items in the menu, in order. */
   items: ReviewQueueAddMenuItem[];
-}
-
-/**
- * Props for the status badge.
- */
-export interface ReviewQueueStatusBadgeProps {
-  /** The status to render. */
-  status: ResourceStatus | null;
 }

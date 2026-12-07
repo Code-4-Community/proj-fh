@@ -1,6 +1,6 @@
 import { Flex, Text } from '@chakra-ui/react';
 import { formatShortDate } from '../../../utils/formatDate';
-import AdminHomeStatusBadge from './AdminHomeStatusBadge';
+import ResourceStatusBadge from '../../statusBadge/ResourceStatusBadge';
 import { RecentlyUpdatedItemProps } from '../types';
 
 /**
@@ -25,7 +25,7 @@ const RecentlyUpdatedItem = ({ resource }: RecentlyUpdatedItemProps) => {
           Updated {formatShortDate(updatedAt)}
         </Text>
       </Flex>
-      <AdminHomeStatusBadge status={status} />
+      <ResourceStatusBadge status={status} />
     </Flex>
   );
 };

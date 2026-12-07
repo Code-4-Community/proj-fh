@@ -15,6 +15,7 @@ import {
 } from '../../components/manageStaff/types';
 import { getApiErrorMessage } from '../../utils/getApiErrorMessage';
 import '../../components/manageStaff/manageStaff.css';
+import '../../components/statusBadge/statusBadge.css';
 
 /** Text shown by the page outside its components. */
 const MANAGE_STAFF_TEXT = {

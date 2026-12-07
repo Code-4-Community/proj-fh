@@ -99,7 +99,6 @@ Choose **Body → raw → JSON** and send:
   "program_name": "Postman Custom Tag Test Program",
   "category": "food_access",
   "address": "123 Test Street, Boston, MA 02118",
-  "county": "Suffolk",
   "zip_code": "02118",
   "phone": "(617) 555-0100",
   "email": "postman-custom-tag-test@example.org",

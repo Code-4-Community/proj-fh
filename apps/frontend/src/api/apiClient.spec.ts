@@ -78,7 +78,6 @@ describe('ApiClient', () => {
       description:
         'Provides free groceries and hot meals to families in the Greater Boston area.',
       address: '123 Main St, Boston, MA 02115',
-      county: 'SUFFOLK',
       zip_code: '02115',
       phone: '(617) 555-0100',
       last_verified_date: '2026-01-15',

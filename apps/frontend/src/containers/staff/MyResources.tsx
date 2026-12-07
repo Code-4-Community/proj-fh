@@ -14,6 +14,7 @@ import {
 import { filterReviewQueueResources } from '../../components/reviewQueue/filterReviewQueueResources';
 import { ResourceStatus } from '../../types';
 import '../../components/reviewQueue/reviewQueue.css';
+import '../../components/statusBadge/statusBadge.css';
 import apiClient from '../../api/apiClient';
 
 // TODO: Replace with variable in the future
