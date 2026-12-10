@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import AuthModal from '@components/authModal/AuthModal';
 import { AuthView } from '@components/authModal/types';
 
-/** The views a `?view=` parameter may select, so reviewers can open the modal on any of the five. */
+/** The views a `?view=` parameter may select, so reviewers can open the modal on any view that does not need an earlier step. */
 const VIEWS: readonly AuthView[] = [
   'login',
   'newPassword',
@@ -13,7 +13,7 @@ const VIEWS: readonly AuthView[] = [
 ];
 
 /**
- * Temporary home page (`/`) with a single unstyled button that opens the authentication modal, so the modal
+ * Temporary dev page (`/auth-modal-demo`, see app.tsx) with a single unstyled button that opens the authentication modal, so the modal
  * can be reviewed and tested before it is mounted on the landing page.
  *
  * Adding `?view=<name>` to the URL (`login`, `newPassword`, `forgotRequest`, `forgotConfirm`, `signUp`)
