@@ -23,7 +23,6 @@ import { isEmail, isISO8601, isURL } from 'class-validator';
 import { CreateResourceDto } from './dto/create-resource.dto';
 import {
   Category,
-  County,
   PublicField,
   Recommendation,
   ResponseTime,
@@ -44,7 +43,6 @@ const EDITABLE_FIELDS: (keyof UpdateResourceDto)[] = [
   'organization_name',
   'program_name',
   'category',
-  'county',
   'zip_code',
   'address',
   'phone',
@@ -176,17 +174,6 @@ export class ResourcesService {
         'program_name',
         'required and must be at most 255 characters.',
         dto.program_name,
-      );
-    }
-
-    if (
-      shouldCheck(dto.county) &&
-      !Object.values(County).includes(dto.county as County)
-    ) {
-      throw invalidField(
-        'county',
-        'must be a valid Massachusetts county.',
-        dto.county,
       );
     }
 
@@ -459,7 +446,7 @@ export class ResourcesService {
    * @returns A promise that resolves to the newly created Resource entity, including its generated resource_id.
    *
    * @throws BadRequestException (400) if the body has a field that can't be set on creation (the message names it),
-   * or a field fails validation, e.g. an empty name, an unknown county or a malformed zip code.
+   * or a field fails validation, e.g. an empty name or a malformed zip code.
    * The message names the invalid field.
    * @throws ForbiddenException (403) if no user account matches the authenticated email.
    * @throws InternalServerErrorException (500) if the database fails to save the resource, e.g. the database is unreachable.
@@ -534,7 +521,7 @@ export class ResourcesService {
    * @returns A promise that resolves to the full updated Resource entity, including the fields that weren't changed.
    *
    * @throws BadRequestException (400) if the body contains a field that can't be updated (the message names it), has no editable fields, or if a sent field fails validation,
-   * e.g. a blank name, an unknown county or a malformed zip code. The message names the invalid field.
+   * e.g. a blank name or a malformed zip code. The message names the invalid field.
    * @throws NotFoundException (404) if no resource exists with the given id.
    * @throws InternalServerErrorException (500) if the database fails while looking up or saving the resource, e.g. the database is unreachable.
    * The original database error is logged rather than returned to the client.
@@ -801,7 +788,7 @@ export class ResourcesService {
    * @returns A promise that resolves to every Resource matching all of the given fields.
    *
    * @throws BadRequestException (400) if the body isn't an object, a field isn't searchable or is null, or a field fails validation,
-   * e.g. an unknown county or a malformed zip code. The message names the invalid field.
+   * e.g. a malformed zip code. The message names the invalid field.
    * @throws NotFoundException (404) if no resources match the given fields.
    * @throws InternalServerErrorException (500) if the database query fails.
    * The original database error is logged rather than returned to the client.

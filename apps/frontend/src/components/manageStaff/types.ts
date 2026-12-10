@@ -1,3 +1,5 @@
+import { StatusBadgeTone } from '../statusBadge/types';
+
 /**
  * Whether a staff user is active or has only been invited.
  * Values are the text shown in the status badge.
@@ -8,19 +10,11 @@ export enum StaffStatus {
 }
 
 /**
- * CSS variant of the status badge, named by appearance rather than the status itself.
+ * Badge color for each staff status.
  */
-export type StaffStatusBadgeVariant = 'filled-light' | 'outlined';
-
-/**
- * Badge variant for each staff status.
- */
-export const STAFF_STATUS_BADGE_VARIANT: Record<
-  StaffStatus,
-  StaffStatusBadgeVariant
-> = {
-  [StaffStatus.ACTIVE]: 'filled-light',
-  [StaffStatus.INVITED]: 'outlined',
+export const STAFF_STATUS_BADGE_TONE: Record<StaffStatus, StatusBadgeTone> = {
+  [StaffStatus.ACTIVE]: 'green',
+  [StaffStatus.INVITED]: 'orange',
 };
 
 /**

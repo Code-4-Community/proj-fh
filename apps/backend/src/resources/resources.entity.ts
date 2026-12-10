@@ -9,7 +9,6 @@ import {
 } from 'typeorm';
 import {
   Category,
-  County,
   PublicField,
   Recommendation,
   ResponseTime,
@@ -26,7 +25,6 @@ import {
 @Entity()
 @Check('CHK_resources_responsiveness', '"responsiveness" BETWEEN 1 AND 5')
 @Index('IDX_resources_category', ['category'])
-@Index('IDX_resources_county', ['county'])
 @Index('IDX_resources_zip_code', ['zip_code'])
 @Index('IDX_resources_completed_by_user_id', ['completed_by_user_id'])
 export class Resource {
@@ -84,15 +82,6 @@ export class Resource {
    */
   @Column({ type: 'varchar', length: 255, nullable: true })
   address?: string;
-
-  /**
-   * The Massachusetts county the Resource is located in.
-   * This is an enumerated value that can be utilized by the filter.
-   *
-   * E.g. County.SUFFOLK, County.MIDDLESEX
-   */
-  @Column({ type: 'enum', enum: County, enumName: 'county' })
-  county!: County;
 
   /**
    * The ZIP code of the Resource's location.

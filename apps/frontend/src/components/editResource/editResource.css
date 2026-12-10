@@ -40,8 +40,6 @@
   --edit-resource-primary: #00a3e0;
   --edit-resource-on-dark: #ffffff;
   --edit-resource-dark: #1a1a1a;
-  --edit-resource-light: #e6e6e6;
-  --edit-resource-muted: #9e9e9e;
   --edit-resource-surface: #ffffff;
 
   /* Shapes and sizes */
@@ -51,8 +49,6 @@
   --edit-resource-textarea-height: 5rem;
   --edit-resource-primary-button-width: 10rem;
   --edit-resource-secondary-button-width: 7.5rem;
-  --edit-resource-badge-padding-y: 0.1875rem;
-  --edit-resource-badge-padding-x: 0.5rem;
 
   /* Checkbox */
   --edit-resource-checkbox-size: 1.125rem;
@@ -80,7 +76,6 @@
 .edit-resource-select select,
 .edit-resource-textarea,
 .edit-resource-button,
-.edit-resource-status-badge,
 .edit-resource-checkbox-label {
   font-family: inherit;
 }
@@ -319,40 +314,7 @@
   overflow-wrap: anywhere;
 }
 
-/* Badge base; variants are named by appearance (see components/editResource/types.ts) */
-.edit-resource-status-badge {
+/* Keeps the shared status badge from stretching across the column */
+.edit-resource-status-panel .status-badge {
   align-self: flex-start;
-  margin: 0;
-  padding: var(--edit-resource-badge-padding-y) var(--edit-resource-badge-padding-x);
-  font-size: var(--edit-resource-small-size);
-  font-weight: 400;
-  text-transform: none;
-  border-radius: var(--edit-resource-radius);
-}
-
-.edit-resource-status-badge-filled-dark {
-  background: var(--edit-resource-dark);
-  color: var(--edit-resource-on-dark);
-}
-
-.edit-resource-status-badge-filled-light {
-  background: var(--edit-resource-light);
-  color: var(--edit-resource-text);
-}
-
-.edit-resource-status-badge-filled-muted {
-  background: var(--edit-resource-muted);
-  color: var(--edit-resource-on-dark);
-}
-
-.edit-resource-status-badge-outlined {
-  background: transparent;
-  border: 1px solid var(--edit-resource-border);
-  color: var(--edit-resource-text);
-}
-
-.edit-resource-status-badge-outlined-dark {
-  background: transparent;
-  border: 1px solid var(--edit-resource-dark);
-  color: var(--edit-resource-dark);
 }
