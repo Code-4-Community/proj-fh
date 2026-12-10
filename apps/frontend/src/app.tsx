@@ -28,6 +28,11 @@ import AnonymousLayout from '@containers/shared/AnonymousLayout';
 import PublicResources from '@containers/public/PublicResources';
 import EditResource from '@containers/EditResource';
 import ForgotPassword from '@containers/auth/forgotPassword';
+import PatientSignUp from '@containers/auth/PatientSignUp';
+//TODO: Remove Stubbed Patient Landing
+import PatientLanding from '@containers/patient/PatientLanding';
+import { PATIENT_HOME_PATH } from './auth/homePath';
+import Landing from '@containers/public/Landing';
 
 /**
  * The main application component that sets up the router and provides it to the React application.
@@ -35,17 +40,24 @@ import ForgotPassword from '@containers/auth/forgotPassword';
  *
  * Public routes: Pages that don't require login, shown under the anonymous navbar (Resources, Log In)
  * 
- * Root route: Renders the main application container (Root component). This is necessary but the components may change
+ * Root route: Public landing page. The login page is available at /login.
  * Test route: Temporary test component that comes from Scaffolding
  * Success route: Temporary route that displays a success page, right now configured specifically for success in signing in.
  * Modal demo route: Unlinked page for trying the six Modal configurations
  * Auth modal demo route: Unlinked page with a button that opens the authentication modal; add ?view=signUp (or login,
  * newPassword, forgotRequest, forgotConfirm) to open it on that view
  * Edit resource route: The Edit Resource page for a given resource. Data is hardcoded for now, so any resourceId shows the same page.
+ * Sign up route: Public "Sign Up As a Patient" page, linked from the login page.
+ * Patient home route: Stubbed landing page for signed-in patients until the real patient pages exist.
  */
 const router = createBrowserRouter([
   {
     path: '/',
+    element: <Landing />,
+    errorElement: <NotFound />,
+  },
+  {
+    path: '/login',
     element: <Root />,
     errorElement: <NotFound />,
   },
@@ -56,6 +68,10 @@ const router = createBrowserRouter([
   {
     path: '/modal-demo',
     element: <ModalDemo />,
+  },
+    {
+    path: '/landing',
+    element: <Landing />,
   },
   {
     path: '/auth-modal-demo',
@@ -112,6 +128,18 @@ const router = createBrowserRouter([
       },
     ],
     errorElement: <NotFound />,
+  },
+  {
+    element: <RequireStatus allowed={[Status.PATIENT]} />,
+    children: [
+      //TODO: Remove Stubbed Patient Landing
+      { path: PATIENT_HOME_PATH, element: <PatientLanding /> },
+    ],
+    errorElement: <NotFound />,
+  },
+  {
+    path: '/sign-up',
+    element: <PatientSignUp />,
   },
   {
     path: '/forgot-password',

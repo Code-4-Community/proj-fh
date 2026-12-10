@@ -11,7 +11,6 @@ import { Resource } from './resources.entity';
 import { ArrayContains, In, Not, Repository } from 'typeorm';
 import {
   Category,
-  County,
   PublicField,
   Recommendation,
   ResponseTime,
@@ -35,7 +34,6 @@ const makeResource = (id: number): Resource =>
     organization_name: `Organization ${id}`,
     program_name: `Program ${id}`,
     category: Category.FOOD_ACCESS,
-    county: County.SUFFOLK,
     zip_code: '02115',
     last_verified_date: new Date('2026-01-15'),
     outreach_date: new Date('2026-01-01'),
@@ -128,7 +126,6 @@ describe('ResourcesService', () => {
     organization_name: 'Greater Boston Food Bank',
     program_name: 'Community Food Pantry',
     category: Category.FOOD_ACCESS,
-    county: County.SUFFOLK,
     zip_code: '02118',
     last_verified_date: '2026-10-05',
     outreach_date: '2026-10-01',
@@ -163,7 +160,6 @@ describe('ResourcesService', () => {
 
   const NAME_RULE = 'required and must be at most 255 characters.';
   const CATEGORY_RULE = 'must be one of: food_access, housing, other.';
-  const COUNTY_RULE = 'must be a valid Massachusetts county.';
   const ZIP_CODE_RULE = 'must be a 5-digit or ZIP+4 code.';
   const PUBLIC_FIELDS_RULE =
     'must be a list of: website, phone, email, address.';
@@ -176,7 +172,6 @@ describe('ResourcesService', () => {
     'organization_name',
     'program_name',
     'category',
-    'county',
     'zip_code',
     'address',
     'phone',
@@ -291,6 +286,7 @@ describe('ResourcesService', () => {
         'completed_by, completed_by_user_id, score_id, needs_changes_notes',
       ],
       ['an unknown field', { not_a_field: 'x' }, 'not_a_field'],
+      ['the removed county field', { county: 'Suffolk' }, 'county'],
     ])(
       'rejects %s instead of silently ignoring it',
       async (_, extra, fields) => {
@@ -450,7 +446,6 @@ describe('ResourcesService', () => {
       await expect(
         service.find({
           public_fields: [PublicField.PHONE],
-          county: County.SUFFOLK,
           zip_code: '02115',
         }),
       ).resolves.toEqual(found);
@@ -458,7 +453,6 @@ describe('ResourcesService', () => {
       expect(repository.find).toHaveBeenCalledWith({
         where: {
           public_fields: ArrayContains([PublicField.PHONE]),
-          county: County.SUFFOLK,
           zip_code: '02115',
         },
       });
@@ -467,10 +461,10 @@ describe('ResourcesService', () => {
     it('only matches on the fields provided', async () => {
       repository.find.mockResolvedValue([makeResource(1)]);
 
-      await service.find({ county: County.SUFFOLK });
+      await service.find({ zip_code: '02115' });
 
       expect(repository.find).toHaveBeenCalledWith({
-        where: { county: County.SUFFOLK },
+        where: { zip_code: '02115' },
       });
     });
 
@@ -496,11 +490,11 @@ describe('ResourcesService', () => {
       scoreService.findIdsByOverallRating.mockResolvedValue([3, 7]);
       repository.find.mockResolvedValue([makeResource(1)]);
 
-      await service.find({ county: County.SUFFOLK, overall_rating: 5 });
+      await service.find({ zip_code: '02115', overall_rating: 5 });
 
       expect(scoreService.findIdsByOverallRating).toHaveBeenCalledWith(5);
       expect(repository.find).toHaveBeenCalledWith({
-        where: { county: County.SUFFOLK, score_id: In([3, 7]) },
+        where: { zip_code: '02115', score_id: In([3, 7]) },
       });
     });
 
@@ -534,11 +528,6 @@ describe('ResourcesService', () => {
         `Invalid public_fields (received ["NOT_A_FIELD"]): ${PUBLIC_FIELDS_RULE}`,
       ],
       [
-        'county',
-        { county: 'Atlantis' },
-        `Invalid county (received "Atlantis"): ${COUNTY_RULE}`,
-      ],
-      [
         'zip_code',
         { zip_code: '2118' },
         `Invalid zip_code (received "2118"): ${ZIP_CODE_RULE}`,
@@ -570,6 +559,7 @@ describe('ResourcesService', () => {
 
     it.each<[string, Record<string, unknown>]>([
       ['an unknown field', { not_a_field: 'x' }],
+      ['the removed county field', { county: 'Suffolk' }],
       ['resource_id, which findByIds handles', { resource_id: 1 }],
     ])('rejects %s without querying the database', async (_, body) => {
       await expect(service.find(body as FindResourceQueryDto)).rejects.toThrow(
@@ -580,9 +570,11 @@ describe('ResourcesService', () => {
 
     it('rejects a field sent as null', async () => {
       await expect(
-        service.find({ county: null } as unknown as FindResourceQueryDto),
+        service.find({ zip_code: null } as unknown as FindResourceQueryDto),
       ).rejects.toThrow(
-        new BadRequestException("Fields can't be null when searching: county."),
+        new BadRequestException(
+          "Fields can't be null when searching: zip_code.",
+        ),
       );
       expect(repository.find).not.toHaveBeenCalled();
     });
@@ -601,7 +593,7 @@ describe('ResourcesService', () => {
     it('throws InternalServerErrorException when the database fails', async () => {
       repository.find.mockRejectedValue(new Error('connection lost'));
 
-      await expect(service.find({ county: County.SUFFOLK })).rejects.toThrow(
+      await expect(service.find({ zip_code: '02115' })).rejects.toThrow(
         new InternalServerErrorException(FIND_DB_MESSAGE),
       );
     });
@@ -635,11 +627,6 @@ describe('ResourcesService', () => {
         'category (unknown value)',
         { category: 'FOOD_ACCESS' },
         `Invalid category (received "FOOD_ACCESS"): ${CATEGORY_RULE}`,
-      ],
-      [
-        'county',
-        { county: 'Atlantis' },
-        `Invalid county (received "Atlantis"): ${COUNTY_RULE}`,
       ],
       [
         'zip_code',
@@ -760,6 +747,7 @@ describe('ResourcesService', () => {
         'resource_id',
       ],
       ['an unknown field', { not_a_field: 'x' }, 'not_a_field'],
+      ['the removed county field', { county: 'Suffolk' }, 'county'],
       [
         'several fields that cannot be edited',
         { completed_by: 'Other', score_id: 5, completed_by_user_id: 9 },
@@ -860,16 +848,6 @@ describe('ResourcesService', () => {
         'category (unknown value)',
         { category: 'FOOD_ACCESS' },
         `Invalid category (received "FOOD_ACCESS"): ${CATEGORY_RULE}`,
-      ],
-      [
-        'county (null)',
-        { county: null },
-        `Invalid county (received null): ${COUNTY_RULE}`,
-      ],
-      [
-        'county',
-        { county: 'Atlantis' },
-        `Invalid county (received "Atlantis"): ${COUNTY_RULE}`,
       ],
       [
         'zip_code (null)',

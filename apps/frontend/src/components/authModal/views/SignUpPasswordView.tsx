@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { choosePatientPassword } from '../signUpSteps';
+import { choosePatientPassword } from '../../../auth/patientSignUp';
 import { PASSWORD_HINT } from '../constants';
 import AuthField from '../parts/AuthField';
 import AuthHeader from '../parts/AuthHeader';

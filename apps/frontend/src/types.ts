@@ -35,27 +35,6 @@ export enum ResourceStatus {
 }
 
 /**
- * Represents the Massachusetts county a Resource is located in.
- * Used to power the county filter on the client.
- */
-export enum County {
-  SUFFOLK = 'Suffolk',
-  MIDDLESEX = 'Middlesex',
-  NORFOLK = 'Norfolk',
-  ESSEX = 'Essex',
-  WORCESTER = 'Worcester',
-  PLYMOUTH = 'Plymouth',
-  HAMPDEN = 'Hampden',
-  HAMPSHIRE = 'Hampshire',
-  BERKSHIRE = 'Berkshire',
-  BARNSTABLE = 'Barnstable',
-  BRISTOL = 'Bristol',
-  DUKES = 'Dukes',
-  NANTUCKET = 'Nantucket',
-  FRANKLIN = 'Franklin',
-}
-
-/**
  * Represents a user's role in the system.
  */
 export enum Status {
@@ -78,6 +57,16 @@ export class User {
 }
 
 /**
+ * What the frontend sends the backend to start a patient sign up.
+ * There is deliberately no password (it only ever goes to Cognito) and no role (the backend only creates patients).
+ */
+export interface PatientSignUpDetails {
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+/**
  * Represents a Resource entity.
  *
  * This entity is used to store data sources like food pantries or housing programs.
@@ -89,7 +78,6 @@ export class Resource {
   category!: Category[];
   description?: string;
   address?: string;
-  county!: County;
   zip_code!: string;
   phone?: string;
   email?: string;

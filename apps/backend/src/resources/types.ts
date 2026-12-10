@@ -63,24 +63,3 @@ export enum Recommendation {
   NOT_RECOMMENDED = 'not_recommended',
   NEEDS_REVIEW = 'needs_review',
 }
-
-/**
- * Represents the Massachusetts county a Resource is located in.
- * Used to power the county filter on the client.
- */
-export enum County {
-  SUFFOLK = 'Suffolk',
-  MIDDLESEX = 'Middlesex',
-  NORFOLK = 'Norfolk',
-  ESSEX = 'Essex',
-  WORCESTER = 'Worcester',
-  PLYMOUTH = 'Plymouth',
-  HAMPDEN = 'Hampden',
-  HAMPSHIRE = 'Hampshire',
-  BERKSHIRE = 'Berkshire',
-  BARNSTABLE = 'Barnstable',
-  BRISTOL = 'Bristol',
-  DUKES = 'Dukes',
-  NANTUCKET = 'Nantucket',
-  FRANKLIN = 'Franklin',
-}

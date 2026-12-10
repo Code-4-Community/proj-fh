@@ -2,7 +2,7 @@ import { ReactNode } from 'react';
 import { Flex, Text } from '@chakra-ui/react';
 import { ResourceStatus } from '../../types';
 import ActionButton from './parts/ActionButton';
-import StatusBadge from './parts/StatusBadge';
+import ResourceStatusBadge from '../statusBadge/ResourceStatusBadge';
 import { ActionDefinition } from './types';
 
 interface StatusPanelProps {
@@ -25,7 +25,7 @@ interface StatusPanelProps {
 const StatusPanel = ({ status, actions, children }: StatusPanelProps) => (
   <Flex as="section" className="edit-resource-status-panel" aria-label="Resource status">
     <Text className="edit-resource-status-label">Status</Text>
-    <StatusBadge status={status} />
+    <ResourceStatusBadge status={status} />
     {actions.map((action) => (
       <ActionButton key={action.label} {...action} />
     ))}

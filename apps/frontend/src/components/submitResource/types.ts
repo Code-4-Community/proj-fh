@@ -6,7 +6,9 @@ export type FieldInputType =
   | 'singleSelect'
   | 'multipleSelect'
   | 'dropDownSelect'
-  | 'yesNoUnsure';
+  | 'yesNoUnsure'
+  | 'date'
+  | 'ratingScale';
 
 /** One choice in a dropdown, single-select or multiple-select field. */
 export interface FieldOption {
@@ -17,7 +19,27 @@ export interface FieldOption {
 }
 
 /** An answer in a YesNoUnsure grid. */
-export type YesNoUnsureAnswer = 'yes' | 'no' | 'unsure';
+export type YesNoUnsureAnswer = 'yes' | 'no' | 'unsure' | 'inapplicable';
+
+/** One answer column in a YesNoUnsure grid, e.g. { value: 'yes', label: 'Yes' }. */
+export interface YesNoUnsureColumn {
+  /** Saved as the row's answer when this column is picked. */
+  value: YesNoUnsureAnswer;
+  /** Column heading shown above the radios. */
+  label: string;
+}
+
+/** The numbers and endpoint labels of a ratingScale field, e.g. 1 (Very poor) to 5 (Excellent). */
+export interface RatingScale {
+  /** Lowest number on the scale. */
+  min: number;
+  /** Highest number on the scale. */
+  max: number;
+  /** What the lowest number means, e.g. 'Very poor'. */
+  minLabel: string;
+  /** What the highest number means, e.g. 'Excellent'. */
+  maxLabel: string;
+}
 
 /** A question in a YesNoUnsure grid, e.g. Near public transportation. 
  * Each row gets its own yes, no, unsure answer.
@@ -52,6 +74,10 @@ export interface FieldDefinition {
     options?: FieldOption[];
     /** for yesNoUnsure fields: the questions, one per row. */
     rows?: YesNoUnsureRow[];
+    /** for yesNoUnsure fields: the answer columns. Defaults to Yes, No, Unsure. */
+    answers?: YesNoUnsureColumn[];
+    /** for ratingScale fields: the range of numbers and what each end means. */
+    scale?: RatingScale;
     /** for imageUpload fields: allowed file types, e.g. ['image/png', 'image/jpeg'] */
     acceptedTypes?: string[];
     /** for imageUpload fields: largest allowed file size in bytes. */

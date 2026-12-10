@@ -1,5 +1,7 @@
+import { useState } from 'react';
 import { Flex } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
+import Modal from '@components/modal/Modal';
 import AdminHomeEmptyState from '../../components/adminHome/AdminHomeEmptyState';
 import PendingSubmissionsTable from '../../components/adminHome/PendingSubmissionsTable';
 import QuickActionsPanel from '../../components/adminHome/QuickActionsPanel';
@@ -14,6 +16,7 @@ import {
 import { ReviewQueueResource } from '../../components/reviewQueue/types';
 import { Category, ResourceStatus } from '../../types';
 import '../../components/adminHome/adminHome.css';
+import '../../components/statusBadge/statusBadge.css';
 
 /**
  * Switches the hardcoded data between the two designs. Set to true to see the
@@ -35,10 +38,6 @@ const handleViewSubmissions = () => {
 };
 
 const handleViewArchived = () => {
-  // TODO: implement in the future
-};
-
-const handleBulkImport = () => {
   // TODO: implement in the future
 };
 
@@ -226,10 +225,17 @@ const FILLED_RECENTLY_UPDATED: RecentlyUpdatedResource[] = [
  */
 const Home = () => {
   const navigate = useNavigate();
+  // TODO REMOVE
+  const [isBulkImportNoticeOpen, setIsBulkImportNoticeOpen] = useState(false);
 
   const statCards = SHOW_EMPTY_DATA ? EMPTY_STAT_CARDS : FILLED_STAT_CARDS;
   const pendingSubmissions = SHOW_EMPTY_DATA ? [] : FILLED_PENDING_SUBMISSIONS;
   const recentlyUpdated = SHOW_EMPTY_DATA ? [] : FILLED_RECENTLY_UPDATED;
+
+  const handleBulkImport = () => {
+  // TODO: implement in the future
+    setIsBulkImportNoticeOpen(true) // TODO: Remove
+  };
 
   const isEmpty =
     statCards.every(({ count }) => count === 0) &&
@@ -252,7 +258,7 @@ const Home = () => {
     {
       label: 'Bulk import resources',
       variant: 'outlined',
-      onClick: handleBulkImport,
+      onClick: handleBulkImport
     },
   ];
 
@@ -287,6 +293,14 @@ const Home = () => {
           </Flex>
         </Flex>
       )}
+      {/* TODO REMOVE */}
+      <Modal
+        isOpen={isBulkImportNoticeOpen}
+        title="Not implemented yet"
+        description="Bulk import resources isn't available yet."
+        cancelLabel="Close"
+        onCancel={() => setIsBulkImportNoticeOpen(false)}
+      />
     </Flex>
   );
 };

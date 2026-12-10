@@ -68,7 +68,7 @@ const ForgotPasswordRequestForm = () => {
         </button>
       </form>
       <p>
-        <Link to="/">Back to sign in</Link>
+        <Link to="/login">Back to sign in</Link>
       </p>
     </main>
   );

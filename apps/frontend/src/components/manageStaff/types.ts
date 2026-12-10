@@ -1,3 +1,5 @@
+import { StatusBadgeTone } from '../statusBadge/types';
+
 /**
  * Whether a staff user is active or has only been invited.
  * Values are the text shown in the status badge.
@@ -8,19 +10,11 @@ export enum StaffStatus {
 }
 
 /**
- * CSS variant of the status badge, named by appearance rather than the status itself.
+ * Badge color for each staff status.
  */
-export type StaffStatusBadgeVariant = 'filled-light' | 'outlined';
-
-/**
- * Badge variant for each staff status.
- */
-export const STAFF_STATUS_BADGE_VARIANT: Record<
-  StaffStatus,
-  StaffStatusBadgeVariant
-> = {
-  [StaffStatus.ACTIVE]: 'filled-light',
-  [StaffStatus.INVITED]: 'outlined',
+export const STAFF_STATUS_BADGE_TONE: Record<StaffStatus, StatusBadgeTone> = {
+  [StaffStatus.ACTIVE]: 'green',
+  [StaffStatus.INVITED]: 'orange',
 };
 
 /**
@@ -54,7 +48,7 @@ export interface StaffUser {
   /** Date the user was added, shown as mm/dd/yyyy in the Date Added column. */
   dateAdded: Date;
   /** Status, shown as a badge in the Status column. */
-  status: StaffStatus;
+  status: StaffStatus | null;
 }
 
 /**
@@ -102,3 +96,92 @@ export interface ManageStaffStatusBadgeProps {
   /** The status to render. */
   status: StaffStatus;
 }
+
+// Body for POST /api/users.
+export interface InviteStaffUserRequest {
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: StaffRole;
+}
+
+// 201 response from POST /api/users
+export interface InviteStaffUserResponse {
+  id: number;
+  email: string;
+  firstName: string;
+  lastName: string;
+  role: StaffRole;
+  createdAt: string;
+  cognitoStatus: 'FORCE_CHANGE_PASSWORD';
+}
+
+// 200 response from DELETE /api/users/:id. There is no id because TypeORM clears it on removal, so callers should use the id they sent.
+export interface RemoveStaffUserResponse {
+  email: string;
+  firstName: string;
+  lastName: string;
+  status: 'COMMUNITY_STAFF';
+}
+
+/**
+ * Props for the add staff modal.
+ */
+export interface ManageStaffAddModalProps {
+  /** Whether the modal is visible. The caller owns this state. */
+  isOpen: boolean;
+  /** Whether the invite request is in flight. Disables Send Invite to prevent double submits. */
+  isSubmitting: boolean;
+  /** Error from the last failed invite, shown under the fields, or null for none. */
+  errorMessage: string | null;
+  /** Called when the user cancels or dismisses the modal. */
+  onCancel: () => void;
+  /** Called with the trimmed form values when Send Invite is clicked. */
+  onSendInvite: (request: InviteStaffUserRequest) => void;
+}
+
+/**
+ * Props for the remove staff modal.
+ */
+export interface ManageStaffRemoveModalProps {
+  /** Whether the modal is visible. The caller owns this state. */
+  isOpen: boolean;
+  /** The user whose Remove button was clicked. Admins get a notice instead of a confirm. */
+  staffUser: StaffUser | null;
+  /** Whether the remove request is in flight. Disables Remove to prevent double submits. */
+  isSubmitting: boolean;
+  /** Error from the last failed remove, shown in the modal, or null for none. */
+  errorMessage: string | null;
+  /** Called when the user cancels or dismisses the modal. */
+  onCancel: () => void;
+  /** Called when the user confirms removing a community staff user. */
+  onRemove: () => void;
+}
+
+/**
+ * One row from GET /api/users, as the backend sends it.
+ */
+export interface StaffMemberResponse {
+  /** The user's database ID. */
+  id: number;
+  /** The user's email. */
+  email: string;
+  /** The user's first name. */
+  firstName: string;
+  /** The user's last name. */
+  lastName: string;
+  /** The user's role. */
+  role: StaffRole;
+  /** When the user was added, as an ISO timestamp. */
+  createdAt: string;
+  /**
+   * "invited", "active", or null. Typed loosely because #126's review may
+   * rename the null case; anything other than "invited" or "active" means no badge.
+   */
+  onboardingStage: string | null;
+}
+
+/**
+ * Where the staff list request is: still loading, failed, or loaded.
+ */
+export type ManageStaffLoadState = 'loading' | 'error' | 'success';

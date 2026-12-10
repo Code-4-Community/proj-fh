@@ -23,12 +23,12 @@ function Forbidden() {
  * Reads the auth state from useAuth() and checks it in this order (the first match wins):
  * 1. loading: shows a loading message while the current user is being fetched.
  * 2. error: shows an error message, e.g. if /auth/me returned a 500.
- * 3. unauthenticated: redirects to the login page.
+ * 3. unauthenticated: redirects to the landing page.
  * 4. forbidden: shows the forbidden page, e.g. if the user has no database record.
  * 5. Otherwise, renders the child routes if the user's Status is allowed, or the forbidden page if not.
  *
  * @param allowed the Statuses that can see the child routes
- * @returns the matching child route, a redirect to login, or a loading, error or forbidden message
+ * @returns the matching child route, a redirect to the landing page, or a loading, error or forbidden message
  */
 export function RequireStatus({ allowed }: { allowed: Status[] }) {
   const { authState, user } = useAuth();

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Flex, Grid } from '@chakra-ui/react';
+import Modal from '@components/modal/Modal';
 import EditResourceForm from '@components/editResource/EditResourceForm';
 import EditResourceHeader from '@components/editResource/EditResourceHeader';
 import NeedsChangesNotes from '@components/editResource/NeedsChangesNotes';
@@ -14,7 +15,8 @@ import {
   FormValues,
 } from '@components/editResource/types';
 import '@components/editResource/editResource.css';
-import { Category, CATEGORY_LABELS, Status } from '../types';
+import '@components/statusBadge/statusBadge.css';
+import { Category, CATEGORY_LABELS, ResourceStatus, Status } from '../types';
 import { useAuth } from '../auth/AuthProvider';
 import { findStaffResource } from './staff/staffResources';
 
@@ -32,15 +34,15 @@ const LANGUAGE_OPTIONS: FieldOption[] = [
 
 // TODO: Replace with variable in the future
 const FIELDS: FieldDefinition[] = [
-  { key: 'organizationName', label: 'Organization Name', inputType: 'text', column: 1, placeholder: '[value]' },
-  { key: 'programName', label: 'Program Name', inputType: 'text', column: 1, placeholder: '[value]' },
+  { key: 'organizationName', label: 'Organization Name', inputType: 'text', column: 1, placeholder: 'Enter organization name...' },
+  { key: 'programName', label: 'Program Name', inputType: 'text', column: 1, placeholder: 'Enter program name...' },
   { key: 'category', label: 'Category', inputType: 'select', column: 1, placeholder: 'Select an option', options: CATEGORY_OPTIONS },
-  { key: 'description', label: 'Description', inputType: 'textarea', column: 1, placeholder: '[1 sentence description]' },
-  { key: 'address', label: 'Address', inputType: 'text', column: 1, placeholder: '[value]' },
-  { key: 'phone', label: 'Phone', inputType: 'tel', column: 2, placeholder: '[value]' },
-  { key: 'email', label: 'Email', inputType: 'email', column: 2, placeholder: '[value]' },
-  { key: 'website', label: 'Website', inputType: 'text', column: 2, placeholder: '[value]' },
-  { key: 'eligibilityInfo', label: 'Eligibility Info', inputType: 'text', column: 2, placeholder: '[value]' },
+  { key: 'description', label: 'Description', inputType: 'textarea', column: 1, placeholder: 'Enter a one-sentence description...' },
+  { key: 'address', label: 'Address', inputType: 'text', column: 1, placeholder: 'Enter address...' },
+  { key: 'phone', label: 'Phone', inputType: 'tel', column: 2, placeholder: 'Enter phone number...' },
+  { key: 'email', label: 'Email', inputType: 'email', column: 2, placeholder: 'Enter email address...' },
+  { key: 'website', label: 'Website', inputType: 'text', column: 2, placeholder: 'Enter website URL...' },
+  { key: 'eligibilityInfo', label: 'Eligibility Info', inputType: 'text', column: 2, placeholder: 'Enter eligibility info...' },
   { key: 'languages', label: 'Languages', inputType: 'checkboxGroup', column: 2, options: LANGUAGE_OPTIONS, otherInput: { optionValue: 'other', key: 'otherLanguage', label: 'Other language', placeholder: 'Specify language' } },
 ];
 
@@ -54,6 +56,25 @@ const RESOURCE_NAME = 'Resource Name';
 
 // TODO: Replace with variable in the future
 const NOT_FOUND_MESSAGE = "We couldn't find that resource.";
+
+/** The title and stage of each status action's confirmation popup. */
+interface StageChange {
+  title: string;
+  stage: string;
+}
+
+const REVERIFY_CHANGE: StageChange = {
+  title: 'Re-verify Resource?',
+  stage: ResourceStatus.PENDING_REVIEW,
+};
+const ARCHIVE_CHANGE: StageChange = {
+  title: 'Archive Resource?',
+  stage: ResourceStatus.ARCHIVED,
+};
+const DELETE_CHANGE: StageChange = {
+  title: 'Delete Resource?',
+  stage: 'Deleted',
+};
 
 /**
  * Page for viewing and editing a single resource. For now all data is hardcoded
@@ -84,6 +105,14 @@ const EditResourceContent = () => {
       : INITIAL_VALUES,
   );
 
+  const [stageChange, setStageChange] = useState<StageChange>(REVERIFY_CHANGE);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const openStageChange = (change: StageChange) => {
+    setStageChange(change);
+    setIsModalOpen(true);
+  };
+
   /** Single change handler for every field, keyed by field key. */
   const handleChange: FieldChangeHandler = (key, value) =>
     setValues((previous) => ({ ...previous, [key]: value }));
@@ -99,12 +128,19 @@ const EditResourceContent = () => {
   };
   const handleReverify = () => {
     // TODO: implement in the future
+    openStageChange(REVERIFY_CHANGE);
   };
   const handleArchive = () => {
-    // TODO: implement in the future
+    //TODO: implement in the future
+    openStageChange(ARCHIVE_CHANGE);
   };
   const handleDelete = () => {
+    //TODO: implement in the future
+    openStageChange(DELETE_CHANGE);
+  };
+  const handleConfirmStage = () => {
     // TODO: implement in the future
+    setIsModalOpen(false);
   };
 
   // TODO: Replace with variable in the future
@@ -168,6 +204,15 @@ const EditResourceContent = () => {
           )}
         </StatusPanel>
       </Grid>
+      <Modal
+        isOpen={isModalOpen}
+        title={stageChange.title}
+        description={`Are you sure you would like to put this resource into ${stageChange.stage}?`}
+        cancelLabel="Cancel"
+        confirmLabel="Confirm"
+        onConfirm={handleConfirmStage}
+        onCancel={() => setIsModalOpen(false)}
+      />
     </Flex>
   );
 };

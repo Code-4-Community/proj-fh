@@ -2,6 +2,8 @@
 
 **Ticket:** #28 Bulk import spike · **Branch:** `28-dev-bulk-import-spike` · **Status:** Draft for review
 
+> Historical proposal: the Resource `county` field has since been removed. County-column, validation, search, and import instructions below do not describe the current application.
+
 ## Summary
 
 Fenway Health keeps its existing SDOH resources in a Google Sheet with 52 resources. This proposal describes how an admin imports that sheet into the `resources` table.

@@ -1,7 +1,7 @@
 import { Table } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
 import { formatDate } from '../../../utils/formatDate';
-import ReviewQueueStatusBadge from './ReviewQueueStatusBadge';
+import ResourceStatusBadge from '../../statusBadge/ResourceStatusBadge';
 import { CATEGORY_LABEL, ReviewQueueTableRowProps } from '../types';
 
 /**
@@ -52,7 +52,7 @@ const ReviewQueueTableRow = ({
         {formatDate(dateSubmitted)}
       </Table.Cell>
       <Table.Cell className="review-queue-table-cell">
-        <ReviewQueueStatusBadge status={status} />
+        <ResourceStatusBadge status={status} />
       </Table.Cell>
       {action !== undefined && (
         <Table.Cell className="review-queue-table-cell">{action}</Table.Cell>

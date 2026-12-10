@@ -58,23 +58,6 @@ export type FormValues = Record<string, FormValue>;
 /** called by field components when their value changes. */
 export type FieldChangeHandler = (key: string, value: FormValue) => void;
 
-/** appearance variants for the status badge, named by look rather than status. */
-export type StatusBadgeVariant =
-  | 'filled-dark'
-  | 'filled-light'
-  | 'filled-muted'
-  | 'outlined'
-  | 'outlined-dark';
-
-/** which badge variant each ResourceStatus uses. */
-export const STATUS_BADGE_VARIANTS: Record<ResourceStatus, StatusBadgeVariant> = {
-  [ResourceStatus.PENDING_REVIEW]: 'outlined',
-  [ResourceStatus.APPROVED_PUBLISHED]: 'filled-dark',
-  [ResourceStatus.NEEDS_CHANGES]: 'filled-light',
-  [ResourceStatus.REJECTED]: 'outlined-dark',
-  [ResourceStatus.ARCHIVED]: 'filled-muted',
-};
-
 /** appearance variants for action buttons. */
 export type ActionVariant = 'primary' | 'outline' | 'link';
 

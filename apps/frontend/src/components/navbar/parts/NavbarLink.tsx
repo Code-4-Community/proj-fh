@@ -7,11 +7,23 @@ import { NavbarItem } from '../types';
  * Chakra's Link renders the react-router link, and `unstyled` leaves styling to navbar.css.
  * The root path "/" only counts as active on an exact match, since every URL starts with "/".
  *
- * @param props - The label, path and optional icon of the item.
- * @returns The link element.
+ * Items with an `onClick` render as a button instead and are never active, since they open something
+ * (e.g. the login modal) rather than lead to a page.
+ *
+ * @param props - The label, path, optional icon and optional click handler of the item.
+ * @returns The link or button element.
  */
-const NavbarLink = ({ label, path, icon }: NavbarItem) => {
+const NavbarLink = ({ label, path, icon, onClick }: NavbarItem) => {
   const isActive = useMatch({ path, end: path === '/' }) !== null;
+
+  if (onClick) {
+    return (
+      <button type="button" className="navbar-link" onClick={onClick}>
+        {icon}
+        {label}
+      </button>
+    );
+  }
 
   return (
     <Link

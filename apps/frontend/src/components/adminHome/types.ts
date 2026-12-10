@@ -9,8 +9,8 @@ export type StatCardActionTarget =
   { kind: 'route'; path: string } | { kind: 'handler'; onClick: () => void };
 
 /**
- * Color used by stat cards and status badges, named by appearance. Stat cards
- * ignore it when the count is 0, since zero-state cards are always gray.
+ * Color used by stat cards. Stat cards ignore it when the count is 0, since
+ * zero-state cards are always gray.
  */
 export type AdminHomeTone = 'orange' | 'red' | 'green' | 'neutral';
 
@@ -137,14 +137,6 @@ export interface RecentlyUpdatedItemProps {
 }
 
 /**
- * Props for the status badge used in the table and the Recently updated panel.
- */
-export interface AdminHomeStatusBadgeProps {
-  /** The status to render, or null for a status the frontend doesn't recognize. */
-  status: ResourceStatus | null;
-}
-
-/**
  * Props for the card that replaces the three lower panels when there are no
  * resources and no pending submissions.
  */
@@ -152,35 +144,6 @@ export interface AdminHomeEmptyStateProps {
   /** Buttons to render under the message, in order. */
   actions: QuickAction[];
 }
-
-/**
- * Badge color for each resource status. The Review Queue's variant map is
- * grayscale, so Admin Home uses its own colors to match the design.
- */
-export const STATUS_BADGE_TONE: Record<ResourceStatus, AdminHomeTone> = {
-  [ResourceStatus.PENDING_REVIEW]: 'orange',
-  [ResourceStatus.APPROVED_PUBLISHED]: 'green',
-  [ResourceStatus.NEEDS_CHANGES]: 'red',
-  [ResourceStatus.REJECTED]: 'neutral',
-  [ResourceStatus.ARCHIVED]: 'neutral',
-};
-
-/**
- * Badge color for a status the frontend doesn't recognize.
- */
-export const UNKNOWN_STATUS_BADGE_TONE: AdminHomeTone = 'neutral';
-
-/**
- * Text shown in the status badge for each resource status. Shorter than the
- * enum values so the badges fit, matching the design.
- */
-export const STATUS_BADGE_LABEL: Record<ResourceStatus, string> = {
-  [ResourceStatus.PENDING_REVIEW]: 'Pending',
-  [ResourceStatus.APPROVED_PUBLISHED]: 'Published',
-  [ResourceStatus.NEEDS_CHANGES]: 'Needs Changes',
-  [ResourceStatus.REJECTED]: 'Rejected',
-  [ResourceStatus.ARCHIVED]: 'Archived',
-};
 
 /**
  * Text color of a category chip, named by appearance.
