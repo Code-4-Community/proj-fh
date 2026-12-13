@@ -61,7 +61,6 @@ and this **base body**. Each test says which fields to change:
   "email": "postman-negative-test@example.org",
   "website": "https://example.org/postman-negative-test",
   "public_fields": ["website", "phone", "email"],
-  "eligibility": "Open to all Massachusetts residents.",
   "last_verified_date": "2025-01-15",
   "outreach_date": "2025-01-14",
   "staff_contact_name": "Pat Example",
@@ -72,10 +71,10 @@ and this **base body**. Each test says which fields to change:
   "accessibility_notes": "Near public transportation.",
   "program_notes": "Open weekly.",
   "red_flag_concerns": "Long waitlist reported.",
-  "can_refer_directly": true,
-  "has_referral_contact": true,
+  "can_refer_directly": "yes",
+  "has_referral_contact": "yes",
   "referral_contact": "Pat Example",
-  "provides_followup": true,
+  "provides_followup": "yes",
   "referral_realistic": "yes",
   "referral_notes": "Call before referring.",
   "recommendation": "strongly_recommend",
@@ -121,12 +120,13 @@ unchanged baseline counts.
 | 3.2 | `"responsiveness": 6` | `Invalid responsiveness (received 6): must be an integer from 1 to 5.`|
 | 3.3 | `"overall_rating": 6` | `Invalid overall_rating (received 6): must be an integer from 1 to 5.`|
 | 3.4 | Delete the `staff_contact_name` line | `Invalid staff_contact_name (missing): required and must be at most 255 characters.`|
-| 3.5 | `"public_fields": ["website", "fax"]` | `Invalid public_fields (received ["website","fax"]): must be a list of: website, phone, email, address.`|
+| 3.5 | `"public_fields": ["website", "fax"]` | `Invalid public_fields (received ["website","fax"]): must be a list of: website, phone, email, address, zip_code.`|
 | 3.6 | `"category": "transport"` | `Invalid category (received "transport"): must be one of: food_access, housing, other.`|
-| 3.7 | `"email": "not-an-email"` | `Invalid email (received "not-an-email"): must be a valid email address.`|
+| 3.7 | `"email": "not-an-email"` | `Invalid email (received "not-an-email"): required and must be a valid email address.`|
 | 3.8 | `"last_verified_date": "2025-13-40"` | `Invalid last_verified_date (received "2025-13-40"): must be a valid date, e.g. 2026-10-05.`|
-| 3.9 | `"can_refer_directly": "yes"` | `Invalid can_refer_directly (received "yes"): must be true or false.`|
+| 3.9 | `"can_refer_directly": true` | `Invalid can_refer_directly (received true): must be one of yes, no, or maybe.`|
 | 3.10 | `"tags": "1,15"` | `Invalid tags (received "1,15"): must be a list of integer tag IDs.` |
+| 3.11 | Delete the `website` line | `Invalid website (missing): required and must be a valid URL.` |
 
 ## 4. Tag rules
 
@@ -287,7 +287,9 @@ Send only the fields that are required, with no optional fields at all. Use a
   "organization_name": "Postman Minimal Test",
   "program_name": "Postman Minimal Program",
   "category": "food_access",
-  "zip_code": "02118",
+  "phone": "(617) 555-0199",
+  "email": "minimal@example.org",
+  "website": "https://example.org/minimal",
   "last_verified_date": "2025-01-15",
   "outreach_date": "2025-01-14",
   "staff_contact_name": "Pat Example",
@@ -297,9 +299,9 @@ Send only the fields that are required, with no optional fields at all. Use a
   "interaction_notes": "Notes.",
   "accessibility_notes": "Notes.",
   "red_flag_concerns": "None.",
-  "can_refer_directly": false,
-  "has_referral_contact": false,
-  "provides_followup": false,
+  "can_refer_directly": "no",
+  "has_referral_contact": "no",
+  "provides_followup": "no",
   "referral_realistic": "maybe",
   "referral_notes": "Notes.",
   "recommendation": "needs_review",
@@ -329,12 +331,11 @@ organization_name         | Postman Minimal Test
 program_name              | Postman Minimal Program
 category                  | food_access
 address                   |
-zip_code                  | 02118
-phone                     |
-email                     |
-website                   |
+zip_code                  |
+phone                     | (617) 555-0199
+email                     | minimal@example.org
+website                   | https://example.org/minimal
 public_fields             | {}
-eligibility               |
 review_status             | pending_review
 last_verified_date        | 2025-01-15
 completed_by              | <your first and last name>
@@ -347,10 +348,10 @@ interaction_notes         | Notes.
 accessibility_notes       | Notes.
 program_notes             |
 red_flag_concerns         | None.
-can_refer_directly        | f
-has_referral_contact      | f
+can_refer_directly        | no
+has_referral_contact      | no
 referral_contact          |
-provides_followup         | f
+provides_followup         | no
 referral_realistic        | maybe
 referral_notes            | Notes.
 recommendation            | needs_review
@@ -363,7 +364,7 @@ created_at                | <timestamp>
 updated_at                | <timestamp>
 ```
 
-The optional columns (`address`, `phone`, `email`, `website`, `eligibility`,
+The optional columns (`address`, `zip_code`,
 `program_notes`, `referral_contact`, and the two notes) are empty (NULL),
 `public_fields` is `{}`, and `tags` is `{}`.
 

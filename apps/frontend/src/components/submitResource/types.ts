@@ -82,6 +82,11 @@ export interface FieldDefinition {
     acceptedTypes?: string[];
     /** for imageUpload fields: largest allowed file size in bytes. */
     maxSizeBytes?: number;
+    /**
+     * for shortText fields that describe another field's "Other" answer: that field's key, e.g. 'languages'.
+     * The text is required whenever that field's answer is (or includes) 'other'.
+     */
+    otherFor?: string;
 }
 
 /**

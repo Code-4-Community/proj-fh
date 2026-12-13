@@ -8,7 +8,8 @@ type SeedTag = [
   allowsFreeText?: boolean,
 ];
 
-const tags: SeedTag[] = [
+/** Exported for the frontend test that checks every form option has a tag (toCreateResourceDto.spec.ts). */
+export const tags: SeedTag[] = [
   ['food_access', 'food_assistance_type', 'Food pantry', 'food-pantry'],
   ['food_access', 'food_assistance_type', 'Community meals', 'community-meals'],
   [

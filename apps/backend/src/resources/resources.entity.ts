@@ -85,16 +85,16 @@ export class Resource {
 
   /**
    * The ZIP code of the Resource's location.
-   * This is a string value that can be utilized by the filter.
+   * This is a string value that can be utilized by the filter. Optional on the vetting form.
    *
    * E.g. '02115', '01960'
    */
-  @Column({ type: 'varchar', length: 10 })
-  zip_code!: string;
+  @Column({ type: 'varchar', length: 10, nullable: true })
+  zip_code?: string;
 
   /**
    * The contact phone number for the Resource.
-   * This is a string value, left optional since some resources may only be reachable by website or email.
+   * Required on the vetting form; the column stays nullable for resources created before it was.
    *
    * E.g. '(617) 555-0100'
    */
@@ -103,7 +103,7 @@ export class Resource {
 
   /**
    * The contact email address for the Resource.
-   * This is a string value, left optional since some resources may only be reachable by phone or website.
+   * Required on the vetting form; the column stays nullable for resources created before it was.
    *
    * E.g. 'contact@example.org'
    */
@@ -112,7 +112,7 @@ export class Resource {
 
   /**
    * The website URL for the Resource.
-   * This is a string value, left optional since not every organization has one.
+   * Required on the vetting form; the column stays nullable for resources created before it was.
    *
    * E.g. 'https://www.example.org'
    */
@@ -133,15 +133,6 @@ export class Resource {
     default: '{}',
   })
   public_fields!: PublicField[];
-
-  /**
-   * A written description of who is eligible to use the Resource.
-   * This is a string value that details any restrictions or requirements for access.
-   *
-   * E.g. 'Open to all Massachusetts residents; no ID required.'
-   */
-  @Column({ type: 'text', nullable: true })
-  eligibility?: string;
 
   /**
    * Where the Resource is in the review workflow.
@@ -258,15 +249,19 @@ export class Resource {
 
   /**
    * Whether Fenway Health can refer patients directly to the organization.
+   *
+   * E.g. YesNoMaybe.YES
    */
-  @Column({ type: 'boolean' })
-  can_refer_directly!: boolean;
+  @Column({ type: 'enum', enum: YesNoMaybe, enumName: 'yes_no_maybe' })
+  can_refer_directly!: YesNoMaybe;
 
   /**
    * Whether the organization has a direct referral contact.
+   *
+   * E.g. YesNoMaybe.MAYBE
    */
-  @Column({ type: 'boolean' })
-  has_referral_contact!: boolean;
+  @Column({ type: 'enum', enum: YesNoMaybe, enumName: 'yes_no_maybe' })
+  has_referral_contact!: YesNoMaybe;
 
   /**
    * The name of the direct referral contact, when there is one.
@@ -278,9 +273,11 @@ export class Resource {
 
   /**
    * Whether the organization provides follow-up or referral updates.
+   *
+   * E.g. YesNoMaybe.NO
    */
-  @Column({ type: 'boolean' })
-  provides_followup!: boolean;
+  @Column({ type: 'enum', enum: YesNoMaybe, enumName: 'yes_no_maybe' })
+  provides_followup!: YesNoMaybe;
 
   /**
    * Whether the referral process seemed realistic and manageable for patients.
@@ -301,7 +298,7 @@ export class Resource {
   /**
    * The reviewer's answer to whether they would refer Fenway Health patients to the organization.
    *
-   * E.g. Recommendation.RECOMMEND_MINOR_CONCERNS
+   * E.g. Recommendation.RECOMMEND_WITH_CONCERNS
    */
   @Column({ type: 'enum', enum: Recommendation, enumName: 'recommendation' })
   recommendation!: Recommendation;

@@ -19,6 +19,7 @@ export enum PublicField {
   PHONE = 'phone',
   EMAIL = 'email',
   ADDRESS = 'address',
+  ZIP_CODE = 'zip_code',
 }
 
 /**
@@ -58,7 +59,7 @@ export enum ReviewStatus {
  */
 export enum Recommendation {
   STRONGLY_RECOMMEND = 'strongly_recommend',
-  RECOMMEND_MINOR_CONCERNS = 'recommend_minor_concerns',
+  RECOMMEND_WITH_CONCERNS = 'recommend_with_concerns',
   RECOMMEND_WITH_CAUTION = 'recommend_with_caution',
   NOT_RECOMMENDED = 'not_recommended',
   NEEDS_REVIEW = 'needs_review',

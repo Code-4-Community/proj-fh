@@ -33,14 +33,16 @@ export interface CreateResourceDto {
   /** Exactly one. E.g. Category.FOOD_ACCESS */
   category: Category;
   address?: string;
-  /** 5-digit or ZIP+4 format. E.g. '02115', '02115-1234' */
-  zip_code: string;
-  phone?: string;
-  email?: string;
-  website?: string;
+  /** Optional. 5-digit or ZIP+4 format. E.g. '02115', '02115-1234' */
+  zip_code?: string;
+  /** E.g. '(617) 555-0100' */
+  phone: string;
+  /** E.g. 'contact@example.org' */
+  email: string;
+  /** E.g. 'https://www.example.org' */
+  website: string;
   /** The contact fields approved for the public website. Any field not listed is non-public. */
   public_fields?: PublicField[];
-  eligibility?: string;
   /** ISO 8601 date. E.g. '2026-10-05' */
   last_verified_date: string;
   /** ISO 8601 date. E.g. '2026-10-05' */
@@ -54,10 +56,10 @@ export interface CreateResourceDto {
   accessibility_notes: string;
   program_notes?: string;
   red_flag_concerns: string;
-  can_refer_directly: boolean;
-  has_referral_contact: boolean;
+  can_refer_directly: YesNoMaybe;
+  has_referral_contact: YesNoMaybe;
   referral_contact?: string;
-  provides_followup: boolean;
+  provides_followup: YesNoMaybe;
   referral_realistic: YesNoMaybe;
   referral_notes: string;
   recommendation: Recommendation;

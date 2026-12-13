@@ -1,6 +1,9 @@
 import { useNavigate } from 'react-router-dom';
-import { Category } from '../../types';
+import { isAxiosError } from 'axios';
+import { Category, TagCategory } from '../../types';
 import { type FormEvent, useMemo, useState } from 'react';
+import apiClient from '../../api/apiClient';
+import { toCreateResourceDto } from './toCreateResourceDto';
 import {
   FieldChangeHandler,
   FieldDefinition,
@@ -11,11 +14,11 @@ import {
   TextFormat,
   YesNoUnsureAnswer,
 } from './types';
-import { Button, Flex, Heading } from '@chakra-ui/react';
+import { Button, Flex, Heading, Text } from '@chakra-ui/react';
 import BackButton from './parts/BackButton';
 import TableOfContents from './parts/TableOfContents';
 import SubmitResourceForm from './SubmitResourceForm';
-import { sectionsFor } from './formSections';
+import { OTHER_VALUE, sectionsFor } from './formSections';
 import './submitResource.css';
 
 // TODO: Replace with variable in the future
@@ -67,16 +70,24 @@ const isEmpty = (field: FieldDefinition, value: FormValue): boolean => {
   }
 };
 
+/** Whether a field's answer is, or includes, the "Other" option. */
+const picksOther = (value: FormValue): boolean =>
+  Array.isArray(value) ? value.includes(OTHER_VALUE) : value === OTHER_VALUE;
+
 /**
  * Checks every field and returns an error for each that fails:
- * required fields must be filled in, and text must match any indicated format.
+ * required fields must be filled in (an "Other" text field is required when its question's answer is Other),
+ * and text must match any indicated format.
  */
 const validate = (sections: FormSection[], values: FormValues): FormErrors => {
   const errors: FormErrors = {};
   for (const field of allFields(sections)) {
     const value = values[field.key];
+    const required =
+      field.required ||
+      (field.otherFor !== undefined && picksOther(values[field.otherFor]));
 
-    if (field.required && isEmpty(field, value)) {
+    if (required && isEmpty(field, value)) {
       errors[field.key] = 'This field is required';
       continue;
     }
@@ -90,6 +101,22 @@ const validate = (sections: FormSection[], values: FormValues): FormErrors => {
   }
 
   return errors;
+};
+
+/** The tag category holding each form's own answer options (the rest are TagCategory.COMMON). */
+const TAG_CATEGORIES: Record<SubmitResourceProps['category'], TagCategory> = {
+  [Category.FOOD_ACCESS]: TagCategory.FOOD_ACCESS,
+  [Category.HOUSING]: TagCategory.HOUSING,
+};
+
+/** The message shown when submitting fails: the backend's 400 message if it sent one, else a generic one. */
+const submitErrorMessage = (error: unknown): string => {
+  const message = isAxiosError(error)
+    ? error.response?.data?.message
+    : undefined;
+  if (typeof message === 'string') return message;
+  if (Array.isArray(message)) return message.join(' ');
+  return 'The resource could not be submitted. Please try again.';
 };
 
 interface SubmitResourceProps {
@@ -116,6 +143,8 @@ const SubmitResource = ({ category }: SubmitResourceProps) => {
     ),
   );
   const [errors, setErrors] = useState<FormErrors>({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const title = `${category === Category.FOOD_ACCESS ? 'Food' : 'Housing'} Resource Submission Form`;
 
@@ -125,16 +154,31 @@ const SubmitResource = ({ category }: SubmitResourceProps) => {
     setErrors((previous) => ({ ...previous, [key]: undefined }));
   };
 
-  // Stubbed: validates then logs values instead of sending to backend
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  // Validates, then sends the submission to the backend and returns to My Resources.
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (submitting) return;
 
     const newErrors = validate(sections, values);
     setErrors(newErrors);
+    setSubmitError(null);
     if (Object.keys(newErrors).length > 0) return;
 
-    // TODO: Send the submission to the backend.
-    console.log('Submitting resource', values);
+    setSubmitting(true);
+    try {
+      const tagLists = await Promise.all([
+        apiClient.getTagsByCategory(TagCategory.COMMON),
+        apiClient.getTagsByCategory(TAG_CATEGORIES[category]),
+      ]);
+      await apiClient.createResource(
+        toCreateResourceDto(values, category, tagLists.flat()),
+      );
+      navigate(MY_RESOURCES_PATH);
+    } catch (error) {
+      setSubmitError(submitErrorMessage(error));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -158,6 +202,12 @@ const SubmitResource = ({ category }: SubmitResourceProps) => {
               onChange={handleChange}
             />
 
+            {submitError && (
+              <Text role="alert" className="submit-resource-error">
+                {submitError}
+              </Text>
+            )}
+
             <Flex justify="flex-end" className="submit-resource-actions">
               <Button
                 type="button"
@@ -167,7 +217,11 @@ const SubmitResource = ({ category }: SubmitResourceProps) => {
               >
                 Cancel
               </Button>
-              <Button type="submit" className="submit-resource-submit">
+              <Button
+                type="submit"
+                className="submit-resource-submit"
+                loading={submitting}
+              >
                 Submit
               </Button>
             </Flex>

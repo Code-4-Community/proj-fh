@@ -46,9 +46,9 @@ const makeResource = (id: number): Resource =>
     interaction_notes: 'Prompt response.',
     accessibility_notes: 'Accessible.',
     red_flag_concerns: 'None.',
-    can_refer_directly: true,
-    has_referral_contact: true,
-    provides_followup: false,
+    can_refer_directly: YesNoMaybe.YES,
+    has_referral_contact: YesNoMaybe.YES,
+    provides_followup: YesNoMaybe.NO,
     referral_realistic: YesNoMaybe.YES,
     referral_notes: 'Call first.',
     recommendation: Recommendation.STRONGLY_RECOMMEND,
@@ -126,7 +126,9 @@ describe('ResourcesService', () => {
     organization_name: 'Greater Boston Food Bank',
     program_name: 'Community Food Pantry',
     category: Category.FOOD_ACCESS,
-    zip_code: '02118',
+    phone: '(617) 427-5200',
+    email: 'info@gbfb.org',
+    website: 'https://www.gbfb.org',
     last_verified_date: '2026-10-05',
     outreach_date: '2026-10-01',
     staff_contact_name: 'Sam Lee',
@@ -136,9 +138,9 @@ describe('ResourcesService', () => {
     interaction_notes: 'Prompt response.',
     accessibility_notes: 'Accessible.',
     red_flag_concerns: 'None.',
-    can_refer_directly: true,
-    has_referral_contact: true,
-    provides_followup: false,
+    can_refer_directly: YesNoMaybe.YES,
+    has_referral_contact: YesNoMaybe.YES,
+    provides_followup: YesNoMaybe.NO,
     referral_realistic: YesNoMaybe.YES,
     referral_notes: 'Call first.',
     recommendation: Recommendation.STRONGLY_RECOMMEND,
@@ -152,17 +154,15 @@ describe('ResourcesService', () => {
     ...requiredFields,
     public_fields: [PublicField.WEBSITE, PublicField.PHONE],
     address: '70 South Bay Ave, Boston, MA 02118',
-    phone: '(617) 427-5200',
-    email: 'info@gbfb.org',
-    website: 'https://www.gbfb.org',
-    eligibility: 'Open to all Massachusetts residents.',
+    zip_code: '02118',
   };
 
   const NAME_RULE = 'required and must be at most 255 characters.';
   const CATEGORY_RULE = 'must be one of: food_access, housing, other.';
   const ZIP_CODE_RULE = 'must be a 5-digit or ZIP+4 code.';
   const PUBLIC_FIELDS_RULE =
-    'must be a list of: website, phone, email, address.';
+    'must be a list of: website, phone, email, address, zip_code.';
+  const YES_NO_MAYBE_RULE = 'must be one of yes, no, or maybe.';
   const TAGS_RULE = 'must be a list of integer tag IDs.';
   const DATE_RULE = 'must be a valid date, e.g. 2026-10-05.';
   // Echoed values over 120 characters are cut off in the error message.
@@ -178,7 +178,6 @@ describe('ResourcesService', () => {
     'email',
     'website',
     'public_fields',
-    'eligibility',
     'last_verified_date',
     'outreach_date',
     'staff_contact_name',
@@ -218,10 +217,7 @@ describe('ResourcesService', () => {
         ...requiredFields,
         overall_rating: undefined,
         address: undefined,
-        phone: undefined,
-        email: undefined,
-        website: undefined,
-        eligibility: undefined,
+        zip_code: undefined,
         public_fields: [],
         program_notes: undefined,
         referral_contact: undefined,
@@ -641,22 +637,47 @@ describe('ResourcesService', () => {
       [
         'phone',
         { phone: '1'.repeat(21) },
-        `Invalid phone (received "${'1'.repeat(21)}"): must be at most 20 characters.`,
+        `Invalid phone (received "${'1'.repeat(21)}"): required and must be at most 20 characters.`,
       ],
       [
         'email',
         { email: 'not-an-email' },
-        'Invalid email (received "not-an-email"): must be a valid email address.',
+        'Invalid email (received "not-an-email"): required and must be a valid email address.',
       ],
       [
         'website',
         { website: 'not a url' },
-        'Invalid website (received "not a url"): must be a valid URL.',
+        'Invalid website (received "not a url"): required and must be a valid URL.',
       ],
       [
         'public fields',
         { public_fields: ['NOT_A_FIELD'] },
         `Invalid public_fields (received ["NOT_A_FIELD"]): ${PUBLIC_FIELDS_RULE}`,
+      ],
+      [
+        'phone (missing)',
+        { phone: undefined },
+        'Invalid phone (missing): required and must be at most 20 characters.',
+      ],
+      [
+        'email (missing)',
+        { email: undefined },
+        'Invalid email (missing): required and must be a valid email address.',
+      ],
+      [
+        'website (missing)',
+        { website: undefined },
+        'Invalid website (missing): required and must be a valid URL.',
+      ],
+      [
+        'has_referral_contact (missing)',
+        { has_referral_contact: undefined },
+        `Invalid has_referral_contact (missing): ${YES_NO_MAYBE_RULE}`,
+      ],
+      [
+        'provides_followup (boolean)',
+        { provides_followup: false },
+        `Invalid provides_followup (received false): ${YES_NO_MAYBE_RULE}`,
       ],
     ])('rejects an invalid %s', async (_, override, message) => {
       const dto = { ...requiredFields, ...override } as CreateResourceDto;
@@ -665,6 +686,15 @@ describe('ResourcesService', () => {
         new BadRequestException(message),
       );
       expect(manager.save).not.toHaveBeenCalled();
+    });
+
+    it('accepts a resource without a zip code', async () => {
+      const withoutZip: CreateResourceDto = { ...allFields };
+      delete withoutZip.zip_code;
+
+      await expect(
+        service.create(withoutZip, 'reviewer@example.org'),
+      ).resolves.toBeDefined();
     });
 
     it('accepts a ZIP+4 zip code', async () => {
@@ -711,11 +741,26 @@ describe('ResourcesService', () => {
     });
 
     it('clears an optional field when it is sent as null', async () => {
-      await service.update(1, { eligibility: null });
+      await service.update(1, { zip_code: null });
 
       expect(manager.save).toHaveBeenCalledWith(Resource, {
         ...existing,
-        eligibility: null,
+        zip_code: null,
+      });
+    });
+
+    it('accepts maybe for the referral questions', async () => {
+      await service.update(1, {
+        can_refer_directly: YesNoMaybe.MAYBE,
+        has_referral_contact: YesNoMaybe.MAYBE,
+        provides_followup: YesNoMaybe.MAYBE,
+      });
+
+      expect(manager.save).toHaveBeenCalledWith(Resource, {
+        ...existing,
+        can_refer_directly: YesNoMaybe.MAYBE,
+        has_referral_contact: YesNoMaybe.MAYBE,
+        provides_followup: YesNoMaybe.MAYBE,
       });
     });
 
@@ -850,14 +895,19 @@ describe('ResourcesService', () => {
         `Invalid category (received "FOOD_ACCESS"): ${CATEGORY_RULE}`,
       ],
       [
-        'zip_code (null)',
-        { zip_code: null },
-        `Invalid zip_code (received null): ${ZIP_CODE_RULE}`,
-      ],
-      [
         'zip_code',
         { zip_code: '2118' },
         `Invalid zip_code (received "2118"): ${ZIP_CODE_RULE}`,
+      ],
+      [
+        'phone (null)',
+        { phone: null },
+        'Invalid phone (received null): required and must be at most 20 characters.',
+      ],
+      [
+        'can_refer_directly (boolean)',
+        { can_refer_directly: true },
+        `Invalid can_refer_directly (received true): ${YES_NO_MAYBE_RULE}`,
       ],
       [
         'address',
@@ -867,17 +917,17 @@ describe('ResourcesService', () => {
       [
         'phone',
         { phone: '1'.repeat(21) },
-        `Invalid phone (received "${'1'.repeat(21)}"): must be at most 20 characters.`,
+        `Invalid phone (received "${'1'.repeat(21)}"): required and must be at most 20 characters.`,
       ],
       [
         'email',
         { email: 'not-an-email' },
-        'Invalid email (received "not-an-email"): must be a valid email address.',
+        'Invalid email (received "not-an-email"): required and must be a valid email address.',
       ],
       [
         'website',
         { website: 'not a url' },
-        'Invalid website (received "not a url"): must be a valid URL.',
+        'Invalid website (received "not a url"): required and must be a valid URL.',
       ],
       [
         'public fields',

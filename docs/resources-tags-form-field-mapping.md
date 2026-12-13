@@ -1,13 +1,17 @@
 # Form field mapping: Food and Housing vetting forms
 
-Companion to [resources-tags-refactor-plan.md](./resources-tags-refactor-plan.md) and [resources-tags-end-state-schema.md](./resources-tags-end-state-schema.md). For every question and answer option on `FoodForm.txt` and `HousinForm.txt` it names the schema location that stores the answer.
+Companion to [resources-tags-refactor-plan.md](./resources-tags-refactor-plan.md) and [resources-tags-end-state-schema.md](./resources-tags-end-state-schema.md). For every question and answer option on the Food and Housing forms it names the schema location that stores the answer.
+
+**The frontend form is the source of truth.** The questions, options and required flags live in `apps/frontend/src/components/submitResource/formSections.ts`. `toCreateResourceDto.ts` next to it turns the form's values into the `POST /api/resources` body: it renames form keys to columns, and turns answers into tag IDs and `custom_tags`. Its spec loads the seeded tags from the backend migrations and fails when a form option has no tag, so drift between the two sides shows up as a failing test.
+
+**Slug rule.** The form derives each option's value from its label (`toValue` in `formSections.ts`, e.g. `LGBTQ+ individuals` → `lgbtq_plus_individuals`). A tag's slug is that value with `_` replaced by `-` (`lgbtq-plus-individuals`). A new option therefore needs a seeded tag with that slug.
 
 ## How to read this
 
 - **`resources.<column>`** means that column on the `resources` table. A form's category sets `resources.category` (`food_access` for the food form, `housing` for the housing form).
 - **`tags` table, group `<key>`** means rows in the `tags` table whose `group` equals that key. Each selected option is one `tags` row, and its `tag_id` is stored in the `resources.tags` array. Groups are the `tag_group` enum; single or multi selection is defined in code. The tag's `category` is `common` (valid on both forms) or one form's category.
 - **Single** and **multi** are the group's `selection` value. Single allows at most one tag per resource.
-- **Other + text**: the group has a seeded "Other" tag with `allows_free_text = true`. The typed text becomes a custom tag row (`is_custom = true`, `other_text` set) in the same group. See the end-state schema.
+- **Other + text**: the group has a seeded "Other" tag with `allows_free_text = true`. On the form, each question with an Other option is followed by a `<key>_other` text field (`otherFor` in `formSections.ts`), which is required when Other is picked. The typed text is sent in `custom_tags` and becomes a custom tag row (`is_custom = true`, `other_text` set) in the same group. See the end-state schema.
 - **Yes / Unsure table**: each row has a Yes tag and an "(unsure)" tag. "No" is neither tag. Both tags for one row are rejected.
 - Required (`*`) questions map to `NOT NULL` columns. Option labels below are the form's wording, and slugs are derived from them.
 
@@ -23,13 +27,19 @@ Companion to [resources-tags-refactor-plan.md](./resources-tags-refactor-plan.md
 | Phone Number                                       | yes            | short text    | `resources.phone`                                                                                                                                                                                                                              |
 | Email Address                                      | yes            | short text    | `resources.email`                                                                                                                                                                                                                              |
 | Address                                            | no             | short text    | `resources.address`                                                                                                                                                                                                                            |
-| What is the Zip Code?                              | no             | short text    | `resources.zip_code`                                                                                                                                                                                                                           |
+| What is the Zip Code?                              | no             | short text    | `resources.zip_code` (nullable)                                                                                                                                                                                                                |
 | Which of the above can we display on the website   | yes            | multi-select  | `resources.public_fields` (`public_field[]`, enum array)                                                                                                                                                                                       |
 | Staff Contact Name                                 | yes            | short text    | `resources.staff_contact_name`                                                                                                                                                                                                                 |
 | Staff Contact Name Role                            | yes            | short text    | `resources.staff_contact_role`                                                                                                                                                                                                                 |
 | Date Information Verified                          | yes            | date          | `resources.last_verified_date`                                                                                                                                                                                                                 |
+| Upload a Picture                                   | no             | image upload  | **Not stored yet.** Photo storage is a separate ticket; the form keeps the field but does not send it.                                                                                                                                       |
+| What languages does the organization support?      | no             | multi-select  | `tags` table, group `language` (Other + text), category `common`                                                                                                                                                                               |
 
-**Display options** (enum `public_field`, stored as an array in `resources.public_fields`): Website → `website`, Phone number → `phone`, Email address → `email`, Address → `address`. Any of these four not in the array is non-public.
+Website, Phone and Email are required by the form, and the backend requires them on create. The columns stay nullable for resources created before that.
+
+**Display options** (enum `public_field`, stored as an array in `resources.public_fields`): Website → `website`, Phone number → `phone`, Email address → `email`, Address → `address`, Zip code → `zip_code`. Any of these five not in the array is non-public.
+
+**Language options** (`language`): English, Spanish, Portuguese, Haitian Creole, Cape Verdean Creole, Chinese (Mandarin), Chinese (Cantonese), Vietnamese, Arabic, Russian, French, American Sign Language (ASL), Other + text.
 
 ## 2a. Food Program Information (food form only, category `food_access`)
 
@@ -38,14 +48,20 @@ Companion to [resources-tags-refactor-plan.md](./resources-tags-refactor-plan.md
 | Type of Food Assistance | yes      | multi-select            | `tags` table, group `food_assistance_type`, category `food_access` |
 | Food Types              | no       | multi-select            | `tags` table, group `food_type`, category `food_access`            |
 | Pricing                 | no       | multi-select            | `tags` table, group `pricing`, category `food_access`              |
+| Dietary restrictions    | no       | multi-select            | `tags` table, group `dietary_restriction`, category `food_access`  |
+| Allergies/intolerances  | no       | multi-select            | `tags` table, group `allergy`, category `food_access`              |
 | Population(s) served    | yes      | multi-select            | `tags` table, group `population` (see section 2c)                  |
 | Frequency of Services   | yes      | single choice           | `tags` table, group `frequency` (single), category `food_access`   |
 | Observation             | yes      | Yes / No / Unsure table | `tags` table, group `program_observation`, category `food_access`  |
 | Notes                   | no       | short text              | `resources.program_notes`                                          |
 
-**Type of Food Assistance options** (each one tag in `food_assistance_type`): Food pantry, Community meals, Grocery vouchers, SNAP/WIC enrollment assistance, Emergency food assistance, Mobile food distribution, Medically tailored meals, Cultural/Religious Dietary Options, Accepts EBT, Food Assistance, Farm Training, Farmers Market, Discounted Food, Child Nutrition Programs.
+**Type of Food Assistance options** (each one tag in `food_assistance_type`): Food pantry, Community meals, Grocery vouchers, SNAP/WIC enrollment assistance, Emergency food assistance, Mobile food distribution, Medically tailored meals, Cultural/Religious dietary options, Accepts EBT, Food assistance, Farm training, Farmers' market, Discounted food, Child nutrition programs.
 
-**Food Types options** (`food_type`): Produce, Packaged Food, Bread, Prepared meal, Household supplies, Frozen food, Meat, Milk, Eggs.
+**Food Types options** (`food_type`): Produce, Packaged food, Bread, Prepared meals, Household supplies, Frozen food, Meat, Milk, Eggs.
+
+**Dietary restriction options** (`dietary_restriction`): Vegetarian, Vegan, Halal, Kosher, Diabetes, Low-Sodium, Renal, Low-Cholesterol.
+
+**Allergy options** (`allergy`): Peanuts, Tree nuts, Lactose (Milk), Gluten (Wheat), Soy, Shellfish, Fish, Sesame, Eggs.
 
 **Pricing options** (`pricing`): the form lists "Free or Reduced" as the options. It is stored as two tags, **Free** and **Reduced**. This is an assumption to confirm with the form owner.
 
@@ -67,8 +83,9 @@ Companion to [resources-tags-refactor-plan.md](./resources-tags-refactor-plan.md
 | -------------------------------------------- | -------- | ------------ | -------------------------------------------------------------- |
 | What services does the organization provide? | yes      | multi-select | `tags` table, group `housing_service_type`, category `housing` |
 | Population(s) served                         | yes      | multi-select | `tags` table, group `population` (see section 2c)              |
+| Notes                                        | no       | long text    | `resources.program_notes`                                      |
 
-**Service options** (`housing_service_type`): Emergency shelter, Transitional housing, Permanent housing, Rental assistance, Housing navigation/case management, Rapid rehousing, Domestic violence shelter, Youth housing, Recovery housing, LGBTQ+ affirming housing, Section 8, Basic Needs, Other + text.
+**Service options** (`housing_service_type`): Emergency shelter, Transitional housing, Permanent housing, Rental assistance, Housing navigation/case management, Rapid rehousing, Domestic violence shelter, Youth housing, Recovery housing, LGBTQ+ affirming housing, Section 8, Basic needs, Other + text.
 
 ## 2c. Population(s) served (group `population`, multi)
 
@@ -86,12 +103,17 @@ One group, with each option's tag category set by which form lists it.
 | Unhoused individuals             | yes       | yes          | `common`      |
 | Other + text                     | yes       | yes          | `common`      |
 | Individuals with chronic illness | yes       | no           | `food_access` |
+| Women                            | yes       | no           | `food_access` |
+| Men                              | yes       | no           | `food_access` |
+| Gender non-conforming            | yes       | no           | `food_access` |
 | Individuals with HIV/AIDS        | no        | yes          | `housing`     |
-| Women Only                       | no        | yes          | `housing`     |
-| Women and Children Only          | no        | yes          | `housing`     |
-| Unaccompanied Youth              | no        | yes          | `housing`     |
-| Survivors of Domestic Violence   | no        | yes          | `housing`     |
+| Women only                       | no        | yes          | `housing`     |
+| Women and children only          | no        | yes          | `housing`     |
+| Unaccompanied youth              | no        | yes          | `housing`     |
+| Survivors of domestic violence   | no        | yes          | `housing`     |
 | Veterans                         | no        | yes          | `housing`     |
+
+The food form labels Other as "Other (please specify)"; its value is still `other`, so it maps to the same seeded Other tag.
 
 ## 3. Initial Contact & Responsiveness (both forms, all tags `common`)
 
@@ -102,7 +124,7 @@ One group, with each option's tag category set by which form lists it.
 | Approximate response time                   | yes      | single choice | `resources.response_time` (enum)                                                             |
 | Notes on interaction with staff             | yes      | short text    | `resources.interaction_notes`                                                                |
 
-**Contact method options** (`contact_method`): Phone call, Email, In person visit, Website review, Virtual meeting, Other + text.
+**Contact method options** (`contact_method`): Phone call, Email, In-person visit, Website review, Virtual meeting, Other + text.
 
 **Response time options** (enum `response_time` on `resources.response_time`): Same Day → `same_day`, 1-3 days → `1_3_days`, 1 week+ → `1_week_plus`, No response → `no_response`.
 
@@ -114,12 +136,13 @@ One group, with each option's tag category set by which form lists it.
 | Required Documentation                       | yes      | multi-select            | `tags` table, group `required_documentation`       |
 | Accessibility Questions                      | yes      | Yes / No / Unsure table | `tags` table, group `accessibility`                |
 | Estimated wait time                          | yes      | single choice           | `tags` table, group `estimated_wait_time` (single) |
-| Please describe the eligibility requirements | no       | free text               | `resources.eligibility`                            |
 | Accessibility notes                          | yes      | short text              | `resources.accessibility_notes`                    |
+
+The form no longer asks about eligibility, so the `resources.eligibility` column was dropped.
 
 **Intake process options** (`intake_process`): Walk-ins accepted, Appointment required, Referral required, Online application available, Phone intake available, In-person intake only, Other + text.
 
-**Required documentation options** (`required_documentation`): Government-issued ID, Proof of address, Proof of income, Insurance information, Social security number, Referral form, Immigration documentation, No documentation required, Other + text.
+**Required documentation options** (`required_documentation`): Government-issued ID, Proof of address, Proof of income, Insurance information, Social Security number, Referral form, Immigration documentation, No documentation required, Other + text.
 
 **Estimated wait time options** (`estimated_wait_time`, single): Same day, 1-7 days, 1-4 weeks, 1-3 months, More than 3 months, Unknown, Other + text.
 
@@ -134,8 +157,6 @@ One group, with each option's tag category set by which form lists it.
 | Hours clearly listed             | `hours-clearly-listed`             | `hours-clearly-listed-unsure`             |
 | Intake process clearly explained | `intake-process-clearly-explained` | `intake-process-clearly-explained-unsure` |
 
-The eligibility question appears in Section 2 on the food form and after Accessibility notes on the housing form. Both write to `resources.eligibility`.
-
 ## 5. Cultural Competency & Inclusivity (both forms, all tags `common`)
 
 | Question                                 | Required | Type                                   | Maps to                                   |
@@ -148,7 +169,7 @@ The eligibility question appears in Section 2 on the food form and after Accessi
 
 | Row                                  | Yes tag                                | Unsure tag                                    | Inapplicable tag                                    |
 | ------------------------------------ | -------------------------------------- | --------------------------------------------- | --------------------------------------------------- |
-| LGBTQ+ affirming environment         | `lgbtq-affirming-environment`          | `lgbtq-affirming-environment-unsure`          | `lgbtq-affirming-environment-inapplicable`          |
+| LGBTQ+ affirming environment         | `lgbtq-plus-affirming-environment`     | `lgbtq-plus-affirming-environment-unsure`     | `lgbtq-plus-affirming-environment-inapplicable`     |
 | Trauma-informed practices evident    | `trauma-informed-practices-evident`    | `trauma-informed-practices-evident-unsure`    | `trauma-informed-practices-evident-inapplicable`    |
 | Staff culturally responsive          | `staff-culturally-responsive`          | `staff-culturally-responsive-unsure`          | `staff-culturally-responsive-inapplicable`          |
 | Multilingual materials available     | `multilingual-materials-available`     | `multilingual-materials-available-unsure`     | `multilingual-materials-available-inapplicable`     |
@@ -163,10 +184,10 @@ The eligibility question appears in Section 2 on the food form and after Accessi
 
 | Question                                                             | Required | Type             | Maps to                                                                    |
 | -------------------------------------------------------------------- | -------- | ---------------- | -------------------------------------------------------------------------- |
-| Can Fenway Health refer directly to this organization?               | yes      | yes / no         | `resources.can_refer_directly` (boolean)                                   |
-| Is there a direct referral contact?                                  | yes      | yes / no         | `resources.has_referral_contact` (boolean)                                 |
+| Can Fenway Health refer directly to this organization?               | yes      | yes / no / maybe | `resources.can_refer_directly` (enum `yes_no_maybe`)                       |
+| Is there a direct referral contact?                                  | yes      | yes / no / maybe | `resources.has_referral_contact` (enum `yes_no_maybe`)                     |
 | Who is the direct referral contact?                                  | no       | short text       | `resources.referral_contact` (nullable)                                    |
-| Does the organization provide follow-up or referral updates?         | yes      | yes / no         | `resources.provides_followup` (boolean)                                    |
+| Does the organization provide follow-up or referral updates?         | yes      | yes / no / maybe | `resources.provides_followup` (enum `yes_no_maybe`)                        |
 | Did the referral process seem realistic and manageable for patients? | yes      | yes / no / maybe | `resources.referral_realistic` (enum `yes_no_maybe`: `yes`, `no`, `maybe`) |
 | Referral Process Notes                                               | yes      | short text       | `resources.referral_notes`                                                 |
 
@@ -179,7 +200,7 @@ The eligibility question appears in Section 2 on the food form and after Accessi
 | Additional follow-up needed                                       | yes      | short text    | `resources.followup_needed`                                                                                       |
 | Overall rating (1-5)                                              | yes      | rating        | `scores.overall_rating` (smallint, CHECK 1-5; 1 = very poor, 5 = excellent), reached through `resources.score_id` |
 
-**Recommendation options** (enum `recommendation` on `resources.recommendation`): Yes – strongly recommend → `strongly_recommend`, Yes – recommend with minor concerns → `recommend_minor_concerns`, Recommend with caution → `recommend_with_caution`, No – not recommended currently → `not_recommended`, Needs additional review → `needs_review`.
+**Recommendation options** (enum `recommendation` on `resources.recommendation`): Yes – strongly recommend → `strongly_recommend`, Yes – recommend with minor concerns → `recommend_with_concerns`, Recommend with caution → `recommend_with_caution`, No – not recommended currently → `not_recommended`, Needs additional review → `needs_review`.
 
 ## Not on the forms
 
@@ -196,6 +217,6 @@ These columns are set by the system or by reviewers, not by the form. All are on
 
 ## Coverage check
 
-- Every question on both forms is listed above. Nothing on either form is unmapped.
-- Differences between the forms: the food form adds Section 2a (food assistance type, food types, pricing, frequency, observation, notes) and the `chronic illness` population option. The housing form adds Section 2b (service types) and six housing-only population options.
-- Every tag group in the schema is used by at least one question: `population`, `intake_process`, `required_documentation`, `contact_method`, `red_flag`, `food_assistance_type`, `food_type`, `pricing`, `frequency`, `estimated_wait_time`, `housing_service_type`, `accessibility`, `cultural_competency`, `program_observation`.
+- Every question on both forms is listed above. The only form field that isn't stored is the picture upload (separate ticket). `toCreateResourceDto.spec.ts` checks this automatically.
+- Differences between the forms: the food form adds Section 2a (food assistance type, food types, pricing, dietary restrictions, allergies, frequency, observation, notes) and four food-only population options (chronic illness, women, men, gender non-conforming). The housing form adds Section 2b (service types) and six housing-only population options.
+- Every tag group in the schema is used by at least one question: `population`, `intake_process`, `required_documentation`, `contact_method`, `red_flag`, `food_assistance_type`, `food_type`, `pricing`, `frequency`, `estimated_wait_time`, `housing_service_type`, `accessibility`, `cultural_competency`, `program_observation`, `language`, `dietary_restriction`, `allergy`.

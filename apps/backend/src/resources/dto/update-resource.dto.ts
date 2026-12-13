@@ -15,8 +15,8 @@ type UpdatableFields = CreateResourceDto & UpdateOnlyFields;
  *
  * Every field is optional: only the fields that are sent are validated and changed,
  * and any field that isn't sent keeps its stored value. Fields may be sent as null; nullable fields
- * (address, phone, email, website, eligibility, program_notes, referral_contact, needs_changes_notes,
- * submission_rejection_notes) are cleared by null, while the rest reject it in ResourcesService.
+ * (address, zip_code, program_notes, referral_contact, needs_changes_notes, submission_rejection_notes)
+ * are cleared by null, while the rest (including website, phone and email, which the form requires) reject it in ResourcesService.
  * Besides the fields from CreateResourceDto, this includes review_status and the review notes.
  * overall_rating updates the Resource's Score row.
  * resource_id, score_id, completed_by and review_status can't be changed. review_status changes go through

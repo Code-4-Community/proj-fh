@@ -49,7 +49,6 @@ const EDITABLE_FIELDS: (keyof UpdateResourceDto)[] = [
   'email',
   'website',
   'public_fields',
-  'eligibility',
   'last_verified_date',
   'outreach_date',
   'staff_contact_name',
@@ -177,9 +176,11 @@ export class ResourcesService {
       );
     }
 
+    // Zip code is optional on the form, so it is only checked when a value is sent (null clears it).
     if (
-      shouldCheck(dto.zip_code) &&
-      !ZIP_CODE_PATTERN.test(dto.zip_code ?? '')
+      dto.zip_code !== undefined &&
+      dto.zip_code !== null &&
+      (typeof dto.zip_code !== 'string' || !ZIP_CODE_PATTERN.test(dto.zip_code))
     ) {
       throw invalidField(
         'zip_code',
@@ -196,16 +197,43 @@ export class ResourcesService {
       );
     }
 
-    if (dto.phone && dto.phone.length > 20) {
-      throw invalidField('phone', 'must be at most 20 characters.', dto.phone);
+    if (
+      shouldCheck(dto.phone) &&
+      (typeof dto.phone !== 'string' ||
+        !dto.phone.trim() ||
+        dto.phone.length > 20)
+    ) {
+      throw invalidField(
+        'phone',
+        'required and must be at most 20 characters.',
+        dto.phone,
+      );
     }
 
-    if (dto.email && (dto.email.length > 255 || !isEmail(dto.email))) {
-      throw invalidField('email', 'must be a valid email address.', dto.email);
+    if (
+      shouldCheck(dto.email) &&
+      (typeof dto.email !== 'string' ||
+        dto.email.length > 255 ||
+        !isEmail(dto.email))
+    ) {
+      throw invalidField(
+        'email',
+        'required and must be a valid email address.',
+        dto.email,
+      );
     }
 
-    if (dto.website && (dto.website.length > 255 || !isURL(dto.website))) {
-      throw invalidField('website', 'must be a valid URL.', dto.website);
+    if (
+      shouldCheck(dto.website) &&
+      (typeof dto.website !== 'string' ||
+        dto.website.length > 255 ||
+        !isURL(dto.website))
+    ) {
+      throw invalidField(
+        'website',
+        'required and must be a valid URL.',
+        dto.website,
+      );
     }
 
     if (
@@ -383,35 +411,21 @@ export class ResourcesService {
         dto.followup_needed,
       );
     }
-    if (
-      dto.can_refer_directly !== undefined &&
-      typeof dto.can_refer_directly !== 'boolean'
-    ) {
-      throw invalidField(
-        'can_refer_directly',
-        'must be true or false.',
-        dto.can_refer_directly,
-      );
-    }
-    if (
-      dto.has_referral_contact !== undefined &&
-      typeof dto.has_referral_contact !== 'boolean'
-    ) {
-      throw invalidField(
-        'has_referral_contact',
-        'must be true or false.',
-        dto.has_referral_contact,
-      );
-    }
-    if (
-      dto.provides_followup !== undefined &&
-      typeof dto.provides_followup !== 'boolean'
-    ) {
-      throw invalidField(
-        'provides_followup',
-        'must be true or false.',
-        dto.provides_followup,
-      );
+    for (const field of [
+      'can_refer_directly',
+      'has_referral_contact',
+      'provides_followup',
+    ] as const) {
+      if (
+        shouldCheck(dto[field]) &&
+        !Object.values(YesNoMaybe).includes(dto[field] as YesNoMaybe)
+      ) {
+        throw invalidField(
+          field,
+          'must be one of yes, no, or maybe.',
+          dto[field],
+        );
+      }
     }
     if (
       dto.tags !== undefined &&

@@ -2,7 +2,15 @@ import axios, { type AxiosInstance } from 'axios';
 import { getIdToken } from '../auth/cognito';
 
 import { defaultBaseUrl } from './apiBaseUrl';
-import { PatientSignUpDetails, Resource, Score, Tag, User } from '../types';
+import {
+  CreateResourceDto,
+  PatientSignUpDetails,
+  Resource,
+  Score,
+  Tag,
+  TagCategory,
+  User,
+} from '../types';
 import { mapReviewStatus } from '../utils/mapReviewStatus';
 import {
   REVIEW_QUEUE_HIDDEN_STATUSES,
@@ -121,6 +129,30 @@ export class ApiClient {
       partial: failed.length > 0,
       failed,
     };
+  }
+
+  /**
+   * Retrieves the seeded tags (the form's answer options) of one tag category.
+   * Custom tags typed by users are left out.
+   *
+   * @param category The tag category, e.g. TagCategory.COMMON or TagCategory.FOOD_ACCESS
+   * @returns The category's seeded tags
+   */
+  public async getTagsByCategory(category: TagCategory): Promise<Tag[]> {
+    return this.get(
+      `/api/tags/category/${category}?is_custom=false`,
+    ) as Promise<Tag[]>;
+  }
+
+  /**
+   * Submits a new resource (POST /api/resources). The backend sets the submitter and the
+   * pending review status itself.
+   *
+   * @param resource The resource's fields, built from the submission form by toCreateResourceDto
+   * @returns The created resource, including its generated resource_id
+   */
+  public async createResource(resource: CreateResourceDto): Promise<Resource> {
+    return this.post('/api/resources', resource) as Promise<Resource>;
   }
 
   /**

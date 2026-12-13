@@ -72,8 +72,8 @@ interface StatusProfile {
   responseTime: ResponseTime;
   recommendation: Recommendation;
   referralRealistic: YesNoMaybe;
-  canReferDirectly: boolean;
-  providesFollowup: boolean;
+  canReferDirectly: YesNoMaybe;
+  providesFollowup: YesNoMaybe;
   /** How many months before today last_verified_date is set. */
   monthsSinceVerified: number;
   interactionNotes: string;
@@ -98,7 +98,6 @@ interface CategoryTemplate {
   tagCategory: TagCategory;
   /** One tag is picked per group, in order. A group listed twice gets two different tags. */
   categoryTagGroups: TagGroup[];
-  eligibility: string;
   accessibilityNotes: string;
   programNotes: string;
 }
@@ -129,8 +128,8 @@ const STATUS_PROFILES: Record<ReviewStatus, StatusProfile> = {
     responseTime: ResponseTime.SAME_DAY,
     recommendation: Recommendation.STRONGLY_RECOMMEND,
     referralRealistic: YesNoMaybe.YES,
-    canReferDirectly: true,
-    providesFollowup: true,
+    canReferDirectly: YesNoMaybe.YES,
+    providesFollowup: YesNoMaybe.YES,
     monthsSinceVerified: 1,
     interactionNotes:
       'Staff contact answered every question on the first call and offered to send an updated program sheet.',
@@ -148,8 +147,8 @@ const STATUS_PROFILES: Record<ReviewStatus, StatusProfile> = {
     responseTime: ResponseTime.ONE_TO_THREE_DAYS,
     recommendation: Recommendation.NEEDS_REVIEW,
     referralRealistic: YesNoMaybe.MAYBE,
-    canReferDirectly: false,
-    providesFollowup: false,
+    canReferDirectly: YesNoMaybe.NO,
+    providesFollowup: YesNoMaybe.NO,
     monthsSinceVerified: 0,
     interactionNotes:
       'Submitted by community staff after an initial phone call. Not yet reviewed.',
@@ -166,8 +165,8 @@ const STATUS_PROFILES: Record<ReviewStatus, StatusProfile> = {
     responseTime: ResponseTime.ONE_TO_THREE_DAYS,
     recommendation: Recommendation.RECOMMEND_WITH_CAUTION,
     referralRealistic: YesNoMaybe.MAYBE,
-    canReferDirectly: false,
-    providesFollowup: true,
+    canReferDirectly: YesNoMaybe.NO,
+    providesFollowup: YesNoMaybe.YES,
     monthsSinceVerified: 0,
     interactionNotes:
       'Staff contact was helpful but could not confirm current hours or eligibility.',
@@ -188,8 +187,8 @@ const STATUS_PROFILES: Record<ReviewStatus, StatusProfile> = {
     responseTime: ResponseTime.NO_RESPONSE,
     recommendation: Recommendation.NOT_RECOMMENDED,
     referralRealistic: YesNoMaybe.NO,
-    canReferDirectly: false,
-    providesFollowup: false,
+    canReferDirectly: YesNoMaybe.NO,
+    providesFollowup: YesNoMaybe.NO,
     monthsSinceVerified: 0,
     interactionNotes:
       'Three calls and two emails over two weeks received no response.',
@@ -208,10 +207,10 @@ const STATUS_PROFILES: Record<ReviewStatus, StatusProfile> = {
     overallRating: 4,
     responsiveness: 4,
     responseTime: ResponseTime.ONE_WEEK_PLUS,
-    recommendation: Recommendation.RECOMMEND_MINOR_CONCERNS,
+    recommendation: Recommendation.RECOMMEND_WITH_CONCERNS,
     referralRealistic: YesNoMaybe.YES,
-    canReferDirectly: true,
-    providesFollowup: false,
+    canReferDirectly: YesNoMaybe.YES,
+    providesFollowup: YesNoMaybe.NO,
     monthsSinceVerified: 14,
     interactionNotes:
       'Was a reliable resource when last verified. Archived after the program paused operations.',
@@ -236,8 +235,6 @@ const CATEGORY_TEMPLATES: Record<SeededCategory, CategoryTemplate> = {
       TagGroup.FOOD_TYPE,
       TagGroup.FREQUENCY,
     ],
-    eligibility:
-      'Open to Massachusetts residents. Bring a photo ID on your first visit.',
     accessibilityNotes:
       'Ground floor entrance with a ramp. Seating available while waiting.',
     programNotes:
@@ -252,8 +249,6 @@ const CATEGORY_TEMPLATES: Record<SeededCategory, CategoryTemplate> = {
       TagGroup.HOUSING_SERVICE_TYPE,
       TagGroup.POPULATION,
     ],
-    eligibility:
-      'Adults 18 and older who are currently unhoused or at risk of losing housing.',
     accessibilityNotes:
       'Elevator access to all floors. Staff can meet in a private room on request.',
     programNotes:
@@ -448,7 +443,6 @@ function buildResource(
     email,
     website: `https://example.org/${slug}`,
     public_fields: rotate(PUBLIC_FIELD_SETS, slot.categoryIndex),
-    eligibility: template.eligibility,
     review_status: slot.status,
     last_verified_date: lastVerifiedDate,
     completed_by: `${submitter.firstName} ${submitter.lastName}`,
@@ -464,7 +458,8 @@ function buildResource(
     red_flag_concerns: profile.redFlagConcerns,
     can_refer_directly: profile.canReferDirectly,
     has_referral_contact: profile.canReferDirectly,
-    referral_contact: profile.canReferDirectly ? email : undefined,
+    referral_contact:
+      profile.canReferDirectly === YesNoMaybe.YES ? email : undefined,
     provides_followup: profile.providesFollowup,
     referral_realistic: profile.referralRealistic,
     referral_notes: profile.referralNotes,

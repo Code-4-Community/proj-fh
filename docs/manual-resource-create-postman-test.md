@@ -160,7 +160,6 @@ Choose **Body → raw → JSON** and send:
   "email": "postman-test@example.org",
   "website": "https://example.org/postman-test",
   "public_fields": ["website", "phone", "email"],
-  "eligibility": "Open to all Massachusetts residents.",
   "last_verified_date": "2025-01-15",
   "outreach_date": "2025-01-14",
   "staff_contact_name": "Pat Example",
@@ -171,10 +170,10 @@ Choose **Body → raw → JSON** and send:
   "accessibility_notes": "Near public transportation.",
   "program_notes": "Open weekly.",
   "red_flag_concerns": "Long waitlist reported.",
-  "can_refer_directly": true,
-  "has_referral_contact": true,
+  "can_refer_directly": "yes",
+  "has_referral_contact": "yes",
   "referral_contact": "Pat Example",
-  "provides_followup": true,
+  "provides_followup": "yes",
   "referral_realistic": "yes",
   "referral_notes": "Call before referring.",
   "recommendation": "strongly_recommend",
@@ -209,7 +208,6 @@ timestamps will vary. The important parts should look like:
   "email": "postman-test@example.org",
   "website": "https://example.org/postman-test",
   "public_fields": ["website", "phone", "email"],
-  "eligibility": "Open to all Massachusetts residents.",
   "review_status": "pending_review",
   "last_verified_date": "2025-01-15",
   "completed_by": "<your first and last name>",
@@ -267,7 +265,6 @@ phone               | (617) 555-0100
 email               | postman-test@example.org
 website             | https://example.org/postman-test
 public_fields       | {website,phone,email}
-eligibility         | Open to all Massachusetts residents.
 review_status       | pending_review
 last_verified_date  | 2025-01-15
 completed_by        | <your first and last name>
@@ -280,10 +277,10 @@ interaction_notes   | Contacted by phone; staff responded promptly.
 accessibility_notes | Near public transportation.
 program_notes       | Open weekly.
 red_flag_concerns   | Long waitlist reported.
-can_refer_directly  | t
-has_referral_contact| t
+can_refer_directly  | yes
+has_referral_contact| yes
 referral_contact    | Pat Example
-provides_followup   | t
+provides_followup   | yes
 referral_realistic  | yes
 referral_notes      | Call before referring.
 recommendation      | strongly_recommend

@@ -33,6 +33,26 @@ const gridRows = (labels: string[]) =>
 const single = (...fields: FieldDefinition[]): FieldRow[] =>
   fields.map((field): FieldRow => [field]);
 
+/** Value of the "Other" option in every question that has one. */
+export const OTHER_VALUE = 'other';
+
+/** Suffix of the key of the text field that describes a question's "Other" answer, e.g. 'languages_other'. */
+export const OTHER_SUFFIX = '_other';
+
+/**
+ * Text field for describing the "Other" answer of the given question.
+ * It is required when "Other" is picked (see SubmitResource's validate).
+ */
+const otherText = (
+  forKey: string,
+  label = 'If you selected Other, please specify',
+): FieldDefinition => ({
+  key: `${forKey}${OTHER_SUFFIX}`,
+  label,
+  inputType: 'shortText',
+  otherFor: forKey,
+});
+
 /** Yes / No / Maybe options used across the Referral Process section. */
 const YES_NO_MAYBE = options(['Yes', 'No', 'Maybe']);
 
@@ -167,6 +187,7 @@ const BASIC_INFORMATION: FormSection = {
         label: 'Other Languages Supported',
         helperText: 'If you selected Other, list the languages here.',
         inputType: 'shortText',
+        otherFor: 'languages',
       },
     ),
   ],
@@ -276,10 +297,10 @@ const FOOD_PROGRAM_INFORMATION: FormSection = {
         'People with disabilities',
         'Unhoused individuals',
         'Individuals with chronic illness',
-        'Other (please specify)',
-      ]),
+      ]).concat({ label: 'Other (please specify)', value: OTHER_VALUE }),
       required: true,
     },
+    otherText('populations_served'),
     {
       key: 'frequency_of_services',
       label: 'Frequency of Services',
@@ -295,6 +316,7 @@ const FOOD_PROGRAM_INFORMATION: FormSection = {
       ]),
       required: true,
     },
+    otherText('frequency_of_services'),
     {
       key: 'food_observation',
       label: 'Observations From Visit',
@@ -346,6 +368,7 @@ const HOUSING_PROGRAM_INFORMATION: FormSection = {
       ]),
       required: true,
     },
+    otherText('housing_services'),
     {
       key: 'populations_served',
       label: 'Population(s) Served',
@@ -370,6 +393,7 @@ const HOUSING_PROGRAM_INFORMATION: FormSection = {
       ]),
       required: true,
     },
+    otherText('populations_served'),
     {
       key: 'program_notes',
       label: 'Notes (If anything is unsure, please elaborate)',
@@ -401,6 +425,7 @@ const SHARED_ASSESSMENT_SECTIONS: FormSection[] = [
         ]),
         required: true,
       },
+      otherText('interaction_methods'),
       {
         key: 'responsiveness_rating',
         label: 'Was the organization responsive?',
@@ -450,6 +475,7 @@ const SHARED_ASSESSMENT_SECTIONS: FormSection[] = [
         ]),
         required: true,
       },
+      otherText('intake_process'),
       {
         key: 'required_documentation',
         label: 'Required Documentation',
@@ -468,6 +494,7 @@ const SHARED_ASSESSMENT_SECTIONS: FormSection[] = [
         ]),
         required: true,
       },
+      otherText('required_documentation'),
       {
         key: 'accessibility',
         label: 'Accessibility Questions',
@@ -498,6 +525,7 @@ const SHARED_ASSESSMENT_SECTIONS: FormSection[] = [
         ]),
         required: true,
       },
+      otherText('estimated_wait_time'),
       {
         key: 'accessibility_notes',
         label:
@@ -554,6 +582,7 @@ const SHARED_ASSESSMENT_SECTIONS: FormSection[] = [
         ]),
         required: true,
       },
+      otherText('red_flags'),
       {
         key: 'concerns',
         label: 'Describe Concerns',

@@ -27,6 +27,9 @@ export enum TagGroup {
   ACCESSIBILITY = 'accessibility',
   CULTURAL_COMPETENCY = 'cultural_competency',
   PROGRAM_OBSERVATION = 'program_observation',
+  LANGUAGE = 'language',
+  DIETARY_RESTRICTION = 'dietary_restriction',
+  ALLERGY = 'allergy',
 }
 
 /**
