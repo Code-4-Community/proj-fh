@@ -23,6 +23,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { RequireStatus } from './auth/RequireStatus';
 import { Status } from './types';
 import ModalDemo from '@containers/dev/ModalDemo';
+import AuthModalDemo from '@containers/dev/AuthModalDemo';
 import AnonymousLayout from '@containers/shared/AnonymousLayout';
 import PublicResources from '@containers/public/PublicResources';
 import EditResource from '@containers/EditResource';
@@ -43,6 +44,8 @@ import Landing from '@containers/public/Landing';
  * Test route: Temporary test component that comes from Scaffolding
  * Success route: Temporary route that displays a success page, right now configured specifically for success in signing in.
  * Modal demo route: Unlinked page for trying the six Modal configurations
+ * Auth modal demo route: Unlinked page with a button that opens the authentication modal; add ?view=signUp (or login,
+ * newPassword, forgotRequest, forgotConfirm) to open it on that view
  * Edit resource route: The Edit Resource page for a given resource. Data is hardcoded for now, so any resourceId shows the same page.
  * Sign up route: Public "Sign Up As a Patient" page, linked from the login page.
  * Patient home route: Stubbed landing page for signed-in patients until the real patient pages exist.
@@ -69,6 +72,10 @@ const router = createBrowserRouter([
     {
     path: '/landing',
     element: <Landing />,
+  },
+  {
+    path: '/auth-modal-demo',
+    element: <AuthModalDemo />,
   },
   {
     element: <AnonymousLayout />,
