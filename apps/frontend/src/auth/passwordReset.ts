@@ -15,7 +15,7 @@ export type PasswordRule = {
 };
 
 /**
- * Minimum password length required by the Cognito pool (see infrastructure/cognito/main.tf).
+ * Minimum password length required by the Cognito pool (see infrastructure/cognito.tf).
  */
 export const PASSWORD_MIN_LENGTH = 8;
 
@@ -27,7 +27,7 @@ const PASSWORD_SYMBOL_PATTERN = /[\^$*.[\]{}()?"!@#%&/\\,><':;|_~`=+\- ]/;
 
 /**
  * The password policy of the Cognito user pool, kept in one place. Keep in sync with the
- * `password_policy` block in infrastructure/cognito/main.tf. Cognito stays the source of truth, so a
+ * `password_policy` block in infrastructure/cognito.tf. Cognito stays the source of truth, so a
  * password that passes these checks can still be rejected with InvalidPasswordException.
  */
 export const PASSWORD_RULES: readonly PasswordRule[] = [

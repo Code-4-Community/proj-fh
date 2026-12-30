@@ -37,3 +37,13 @@ output "cognito_id_token_audience" {
   description = "Expected audience (app client ID) for Cognito ID tokens."
   value       = aws_cognito_user_pool_client.frontend.id
 }
+
+output "uploads_bucket_name" {
+  description = "Private S3 bucket for files uploaded through the app."
+  value       = aws_s3_bucket.uploads.bucket
+}
+
+output "backend_uploads_policy_arn" {
+  description = "IAM policy allowing the backend to manage files in the uploads bucket."
+  value       = aws_iam_policy.backend_uploads.arn
+}
